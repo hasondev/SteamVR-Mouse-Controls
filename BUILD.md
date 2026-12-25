@@ -16,3 +16,5 @@ Upstream sources include KeyboardNav tag 0.4, OpenVR native headers and driverlo
 
 
 Run node tests/preview.cjs with Node 20 or newer for an offline smoke test of the preview controls and exported settings. It uses a simulated document and requires no npm packages. Rebuild Preview.html separately with ./installer/BuildPreview.ps1.
+
+Setup caches a copy in the per-user install folder. Windows Installed apps runs that copy with /uninstall. A temporary worker asks for confirmation outside the install folder so Windows can release the cached executable. The temporary copy may remain in the Windows temp folder. Tests use a unique disposable HKCU key and a simulated SteamVR registry.

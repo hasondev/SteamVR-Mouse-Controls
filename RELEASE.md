@@ -1,4 +1,4 @@
-# VR Mouse Controls 0.4.0-beta.4
+# VR Mouse Controls 0.4.0-beta.5
 
 Private release candidate for evaluation. No upload, public release or performance claim is intended.
 
@@ -29,4 +29,5 @@ Private release candidate for evaluation. No upload, public release or performan
 ## Limits
 
 The packaged driver launches a sibling helper. Development installations may use a separate dashboard registration. Setup refuses a conflicting registration. Neither an in-place migration nor a clean installation has been validated on this PC. Mouse controls are shared across devices. Vendor-only commands and injected macros may be unavailable. F13 is a click-only fallback. A working development setup should stay on its current build until packaged hardware tests pass.
+
 
