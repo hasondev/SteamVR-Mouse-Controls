@@ -10,6 +10,10 @@ This unsigned Windows x64 beta registers a SteamVR driver for the current user. 
 
        Get-FileHash .\VRMouseControls-Setup.exe -Algorithm SHA256
 
+   To check the ZIP as well, run this in the folder containing the download.
+
+       Get-FileHash .\VR-Mouse-Controls-0.4.0-beta.5-windows-x64.zip -Algorithm SHA256
+
 4. Run VRMouseControls-Setup.exe and choose Install. The per-user target is %LOCALAPPDATA%\Programs\VRMouse. The driver starts the helper on headset activation. It does not require Windows sign-in startup.
 5. Start SteamVR. On the monitor open Settings → VR Mouse Controls. Start with Rear (Mouse 4), sensitivity 100%, blocking No and Keyboard Backup Right Ctrl. Existing preferences can override defaults.
 6. In the headset, look at a button and click. Hold the assigned button on a floating window handle to drag. Scroll while holding to change distance.
