@@ -4,7 +4,7 @@ Check [Releases](https://github.com/jiposada/Steam-VR-Mouse-Controls/releases) f
 
 ## Before changing versions
 
-1. In Windows Settings → Apps → Installed apps, find Steam VR Mouse Controls (VR Mouse Controls in the beta) and note your current version. Keep its original Windows ZIP available for recovery.
+1. In Windows Settings → Apps → Installed apps, find SteamVR Mouse Controls (VR Mouse Controls in the beta) and note your current version. Keep its original Windows ZIP available for recovery.
 2. Note your VR button, sensitivity, Windows button and Keyboard Backup choices. Confirm you can release desktop control with Ctrl + Alt + M. Exit SteamVR.
 3. Download the Windows x64 ZIP and the SHA-256 file for the **same release**. Extract the ZIP to its own folder. Compare the ZIP and setup hashes with that release’s manifest using [the setup guide](INSTALL.md) with the filename for your version. Stop if they differ. Review any unsigned-app warnings.
 
@@ -18,7 +18,7 @@ Use these steps only for a prior **per-user installer** release that the new rel
 
 ## Recovery
 
-Press Ctrl + Alt + M if needed. Exit SteamVR. Use Settings → Apps → Installed apps → Steam VR Mouse Controls → Uninstall. Preferences may remain in SteamVR. Reinstall your previous verified package if its release notes support it. A downgrade may not understand newer preferences. Avoid deleting SteamVR configuration or unrelated drivers.
+Press Ctrl + Alt + M if needed. Exit SteamVR. Use Settings → Apps → Installed apps → SteamVR Mouse Controls → Uninstall. Preferences may remain in SteamVR. Reinstall your previous verified package if its release notes support it. A downgrade may not understand newer preferences. Avoid deleting SteamVR configuration or unrelated drivers.
 
 ## Help choose the next fix
 

@@ -1,10 +1,10 @@
-# Steam VR Mouse Controls
+# SteamVR Mouse Controls
 
 Control the **SteamVR dashboard without VR controllers**. Look at a control to aim, click with your mouse, and hold to drag a floating window.
 
 **[Download for Windows x64](https://github.com/jiposada/Steam-VR-Mouse-Controls/releases) · [Setup](docs/INSTALL.md) · [What’s new in v1.0.0](CHANGELOG.md)**
 
-**Tips & sponsorships** · GitHub Sponsors setup is pending. In the meantime, a star or a [quick report from your rig](https://github.com/jiposada/Steam-VR-Mouse-Controls/issues/new?template=session.md) helps me improve the controls.
+**[Buy me a coffee](https://venmo.com/u/jiposada)** · Venmo @jiposada
 
 I built this for my Bigscreen Beyond 2. Once I’m strapped into my sim racing rig, my mouse is right beside the wheel. I wanted to move a dashboard window without reaching for a controller.
 

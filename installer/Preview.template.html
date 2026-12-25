@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Steam VR Mouse Controls · Setup preview</title>
+<title>SteamVR Mouse Controls · Setup preview</title>
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--accent:#66ceff;--dim:#a7b2c2;--line:#2a303a;--ink:#f4f7fb}
 body{margin:0;background:radial-gradient(ellipse at 50% 5%,#172233,#090c11 72%);min-height:100vh;color:var(--ink);font:16px/1.55 "Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
@@ -37,7 +37,7 @@ table{border-collapse:collapse;font-size:15px;width:100%;margin:16px 0}td,th{tex
 @media(max-width:780px){body{padding:8px}.grid{grid-template-columns:1fr}header,footer,section{padding:19px}nav{gap:15px;padding:0 16px}nav button{font-size:14px}section{min-height:0}article{max-height:none}.art{max-width:530px}.logo{font-size:17px}.tag{font-size:10px}}
 </style></head>
 <body><main>
-<header><div class="logo"><svg width="28" height="36" viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="5" y="2" width="21" height="32" rx="10"/><path d="M15.5 8v5M1 19v5M1 11v4"/></svg>Steam VR Mouse Controls</div><span class="tag">Setup preview · v1.0.0</span></header>
+<header><div class="logo"><svg width="28" height="36" viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="5" y="2" width="21" height="32" rx="10"/><path d="M15.5 8v5M1 19v5M1 11v4"/></svg>SteamVR Mouse Controls</div><span class="tag">Setup preview · v1.0.0</span></header>
 <nav aria-label="Preview sections"><button data-tab="setup" aria-current="true">Setup</button><button data-tab="test">Mouse check</button><button data-tab="read">README</button><button data-tab="dev">Developer</button></nav>
 <section id="setup">
 <div id="start" class="grid"><div><div class="over">SteamVR &nbsp; / &nbsp; Windows x64</div><h1 id="title"></h1><p id="lead"></p>
@@ -102,7 +102,7 @@ function save(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}
 $("save").onclick=()=>{if(update())save("VR-Mouse-Controls-preview.html","<!doctype html>"+original.replace(/(<script type="application\/json" id="seed">)[^<]*/,(_,tag)=>tag+JSON.stringify(cfg).replace(/</g,"\\u003c")),"text/html")};
 $("savejson").onclick=()=>{if(update())save("proposed-settings.json",$("json").textContent,"application/json")};
 function review(mode){
- action=mode;$("reviewTitle").textContent=mode+" Steam VR Mouse Controls";
+ action=mode;$("reviewTitle").textContent=mode+" SteamVR Mouse Controls";
  $("simulate").textContent="Simulate "+mode.toLowerCase();
  $("reviewText").textContent=mode==="Remove"?"The native uninstaller would unregister the driver and keep SteamVR preferences.":"Run SteamVR once and close it before using the native setup. Existing navigation drivers may conflict.";
  $("summary").parentElement.hidden=mode==="Remove";step("review");
@@ -128,7 +128,7 @@ for(let raw of markdown.split(/\r?\n/)){
  const s=raw.trim();if(!s)continue;
  const img=s.match(/^!\[(.*?)\]\(docs\/([\w-]+)\.png\)/);
  if(img){const pic=new Image();pic.src=images[img[2]];pic.alt=img[1];$("doc").append(pic);continue;}
- const inline=z=>esc(z).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\([^)]+\)/g,"<strong>$1</strong>");
+ const inline=z=>esc(z).replace("[Buy me a coffee](https://venmo.com/u/jiposada)","<a href=\"https://venmo.com/u/jiposada\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:inherit\">Buy me a coffee</a>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\([^)]+\)/g,"<strong>$1</strong>");
  if(s.startsWith("|")){
  if(s.includes("---"))continue;
  let cell=table?"td":"th";if(!table){table=document.createElement("table");$("doc").append(table)}
