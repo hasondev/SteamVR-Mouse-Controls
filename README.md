@@ -2,7 +2,7 @@
 
 Control the **SteamVR dashboard without VR controllers**. Look at a control to aim, click with your mouse, and hold to drag a floating window.
 
-**[Download for Windows x64](https://github.com/jiposada/Steam-VR-Mouse-Controls/releases) · [Setup](docs/INSTALL.md) · [What’s new in v1.0.0](CHANGELOG.md)**
+**[Download for Windows x64](https://github.com/jiposada/SteamVR-Mouse-Controls/releases) · [Setup](docs/INSTALL.md) · [What’s new in v1.0.0](CHANGELOG.md)**
 
 **[Buy me a coffee](https://venmo.com/u/jiposada)** · Venmo @jiposada
 

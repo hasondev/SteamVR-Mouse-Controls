@@ -1,6 +1,6 @@
 # Updating VR Mouse Controls
 
-Check [Releases](https://github.com/jiposada/Steam-VR-Mouse-Controls/releases) for the version you want and read its compatibility notes. Updates are manual. Keep a verified copy of your last installer.
+Check [Releases](https://github.com/jiposada/SteamVR-Mouse-Controls/releases) for the version you want and read its compatibility notes. Updates are manual. Keep a verified copy of your last installer.
 
 ## Before changing versions
 
@@ -22,4 +22,4 @@ Press Ctrl + Alt + M if needed. Exit SteamVR. Use Settings → Apps → Installe
 
 ## Help choose the next fix
 
-[Send a session or upgrade report](https://github.com/jiposada/Steam-VR-Mouse-Controls/issues/new?template=session.md) even if everything worked. Choose [another report type](https://github.com/jiposada/Steam-VR-Mouse-Controls/issues/new/choose) for bugs, compatibility or feature ideas. The form is manual and sends nothing until you submit. You can report without attaching logs. Use [private reporting instructions](../SECURITY.md) for security issues.
+[Send a session or upgrade report](https://github.com/jiposada/SteamVR-Mouse-Controls/issues/new?template=session.md) even if everything worked. Choose [another report type](https://github.com/jiposada/SteamVR-Mouse-Controls/issues/new/choose) for bugs, compatibility or feature ideas. The form is manual and sends nothing until you submit. You can report without attaching logs. Use [private reporting instructions](../SECURITY.md) for security issues.
