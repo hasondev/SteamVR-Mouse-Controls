@@ -18,9 +18,9 @@ I built this for my Bigscreen Beyond 2. Once I’m strapped into my sim racing r
 
 ## Where does my mouse click go?
 
-When SteamVR activates your headset, VR Mouse Controls starts automatically. Once the driver connects, your chosen button sends clicks to SteamVR. Here’s how the default rear button works.
+When SteamVR activates your headset, VR Mouse Controls starts automatically. Once the driver connects, your chosen button sends clicks to SteamVR.
 
-![With SteamVR closed or the VR mouse button set to Off, Mouse 4 works normally in Windows. With the driver connected and Mouse 4 selected, it controls SteamVR.](docs/mouse-routing.png)
+![Windows receives clicks from the assigned mouse button when SteamVR is closed or the binding is off. When the binding is active, SteamVR receives those clicks.](docs/mouse-routing.png)
 
 **Hiding the dashboard keeps the mapping active.** Both thumb buttons stay reserved, so pressing Back or Forward won’t navigate a browser on your monitor. If you assign a different button to VR, that button is reserved too.
 
