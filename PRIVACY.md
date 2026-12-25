@@ -16,7 +16,7 @@ VR Mouse Controls runs on your Windows account alongside SteamVR. The v1.0.0 dri
 | SteamVR settings under driver_vrmouse | Mapping, wheel sensitivity, blocking and backup preferences remain after removal. |
 | %LOCALAPPDATA%\Programs\VRMouse\bin\win64\VRMouse.log | Timestamps, startup and shutdown, process ID, chosen controls including the backup key name, panel changes, errors and possible file paths. The helper appends without an automatic size limit. Exit SteamVR before clearing this file. |
 | SteamVR diagnostics | Driver startup, readiness, wheel settings and errors. SteamVR controls its own retention. |
-| Windows account | Setup registers a driver and a per-user Installed apps entry. Removal clears that entry and removes managed files. A temporary setup copy can remain in the Windows temp folder. |
+| Windows account | Setup registers a driver and a per-user Installed apps entry. Removal clears that entry and removes managed files. Windows PowerShell removes the temporary worker after it exits. A blocked cleanup process or persistent file lock can leave that copy in Temp. |
 
 The offline preview simulates setup. Its mouse check handles browser events. Files are exported when you choose to save them.
 

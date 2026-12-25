@@ -2,6 +2,8 @@
 
 - The input tests cover taps, holds, overlapping releases, wheel routing and emergency recovery.
 - The live [dashboard retention test](docs/PERFORMANCE.md) used the updated helper and keyboard-hold driver on one PC.
-- Installer lifecycle tests use simulated SteamVR registration. The beta installed through its Windows setup screen on an existing development PC. Windows search did not consistently show its uninstall entry. Keep setup available as a fallback.
+- The automated installer tests cover simulated registration, a locked temporary executable and protection of neighboring files.
+- On one existing Windows 11 account, I ran the packaged installer from Explorer, repaired the installation, then canceled and completed removal through Windows Installed apps. The temporary executable disappeared automatically both times. Removal cleared the listing, program folder and driver registration. SteamVR preferences and unrelated driver registrations stayed intact.
+- After reinstalling, Windows listed one copy. All 19 packaged files and the cached installer matched. SteamVR loaded the driver and dashboard with all six control preferences preserved.
 
-Before publishing, try the exact v1.0.0 ZIP on a clean Windows account, check physical keyboard dragging and dashboard smoothness in the headset, and verify repair and uninstall through Windows Settings. Check that unrelated drivers and saved preferences survive.
+Still to verify on a fresh Windows account or PC are setup and removal. Physical keyboard dragging, emergency recovery and dashboard smoothness in the headset also need a hands-on check with this package.
