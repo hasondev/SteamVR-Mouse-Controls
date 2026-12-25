@@ -1,18 +1,13 @@
 # Changelog
 
-## Unreleased
+## v1.0.0
 
-- Keyboard Backup now holds a SteamVR click until the key is released. If the assigned mouse button and key overlap, the last release ends the drag. Short taps still last at least 50 ms. Wheel distance still requires the assigned mouse button.
-- The original beta 5 installer and its Repair action restore the earlier tap-only keyboard behavior.
+- Hold your Keyboard Backup key to drag SteamVR dashboard windows. Short taps still click. When you use both the mouse and keyboard, the last release ends the drag.
+- Reuse one DirectX device and texture when reopening the dashboard. After eight seconds hidden, the helper releases its drawing bitmap and fonts. This fixes the repeated resource buildup seen in the beta. [See the test results](docs/PERFORMANCE.md).
+- Updated the Windows installer and optional setup verifier for Steam VR Mouse Controls. The SteamVR settings tab is still called **VR Mouse Controls**.
 
-## 0.4.0-beta.5
+## Beta · Initial release
 
-- Added per-user uninstall through Windows Installed apps and refreshed the headset and desktop guides. The driver and helper are unchanged.
-
-## 0.4.0-beta.4
-
-- Reworked the dashboard into VR clicks and Desktop clicks with a black theme and persistent DirectX rendering.
-- Added the Keyboard Backup switch and a 25-key picker. Desktop settings and headset controls share preferences.
-- Deferred Windows press and release delivery to fix reassigned clicks. Kept the emergency shortcut and automatic conflict handling.
-- Added an embedded setup README, editable offline preview and browser mouse check.
-
+- Added head aiming, five mouse button choices, dragging, wheel distance and adjustable sensitivity.
+- Added the in-headset dashboard, desktop settings, keyboard clicks, Windows click reassignment and Ctrl + Alt + M recovery.
+- Added per-user setup, repair and removal.

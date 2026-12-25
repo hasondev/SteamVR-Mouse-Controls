@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>VR Mouse Controls · Setup preview</title>
+<title>Steam VR Mouse Controls · Setup preview</title>
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--accent:#66ceff;--dim:#a7b2c2;--line:#2a303a;--ink:#f4f7fb}
 body{margin:0;background:radial-gradient(ellipse at 50% 5%,#172233,#090c11 72%);min-height:100vh;color:var(--ink);font:16px/1.55 "Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
@@ -37,7 +37,7 @@ table{border-collapse:collapse;font-size:15px;width:100%;margin:16px 0}td,th{tex
 @media(max-width:780px){body{padding:8px}.grid{grid-template-columns:1fr}header,footer,section{padding:19px}nav{gap:15px;padding:0 16px}nav button{font-size:14px}section{min-height:0}article{max-height:none}.art{max-width:530px}.logo{font-size:17px}.tag{font-size:10px}}
 </style></head>
 <body><main>
-<header><div class="logo"><svg width="28" height="36" viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="5" y="2" width="21" height="32" rx="10"/><path d="M15.5 8v5M1 19v5M1 11v4"/></svg>VR Mouse Controls</div><span class="tag">Private preview · Beta 5</span></header>
+<header><div class="logo"><svg width="28" height="36" viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="5" y="2" width="21" height="32" rx="10"/><path d="M15.5 8v5M1 19v5M1 11v4"/></svg>Steam VR Mouse Controls</div><span class="tag">Setup preview · v1.0.0</span></header>
 <nav aria-label="Preview sections"><button data-tab="setup" aria-current="true">Setup</button><button data-tab="test">Mouse check</button><button data-tab="read">README</button><button data-tab="dev">Developer</button></nav>
 <section id="setup">
 <div id="start" class="grid"><div><div class="over">SteamVR &nbsp; / &nbsp; Windows x64</div><h1 id="title"></h1><p id="lead"></p>
@@ -56,7 +56,7 @@ table{border-collapse:collapse;font-size:15px;width:100%;margin:16px 0}td,th{tex
 <section id="test" hidden><div class="grid"><div><div class="over">Compatibility</div><h2>Check a mouse button</h2><p>Point at the test area. Press and release a button, or turn the wheel. Test outside SteamVR if the helper is already capturing buttons.</p>
 <div class="pad" id="pad" tabindex="0" role="group" aria-label="Mouse button test area"><span id="eventText" aria-live="polite">Click or scroll here</span></div>
 <p id="tip">Only events inside this box are checked. No input is saved. Some browsers reserve Back and Forward.</p></div>
-<div class="card"><h3>Standard inputs</h3><div id="buttons"></div><p class="meta" style="margin-top:15px">For extra buttons, try a hardware profile mapped to Back or Forward. For a click-only fallback, map to F13 and choose F13 in Keyboard Backup. Confirm the result in SteamVR.</p></div></div></section>
+<div class="card"><h3>Standard inputs</h3><div id="buttons"></div><p class="meta" style="margin-top:15px">For extra buttons, try a hardware profile mapped to Back or Forward. For keyboard clicks and dragging, map to F13 and choose F13 in Keyboard Backup. Confirm the result in SteamVR.</p></div></div></section>
 <section id="read" hidden><article tabindex="0" id="doc"></article></section>
 <section id="dev" hidden><div class="grid"><div><div class="over">Developer panel</div><h2>Edit the preview</h2><p>Try new copy and defaults. Export a standalone mockup or save the proposed settings for code review. Changes stay in this page.</p>
 <label>Welcome headline<input id="headline" maxlength="75"></label><label>Intro text<textarea id="intro" rows="3" maxlength="240"></textarea></label>
@@ -67,7 +67,7 @@ table{border-collapse:collapse;font-size:15px;width:100%;margin:16px 0}td,th{tex
 <p id="configMsg" role="status"></p></div>
 <div class="card"><h3>Suggested defaults</h3><pre id="json"></pre><p class="meta">Merge the proposed keys into assets/resources/settings/default.vrsettings. Keep the other keys. The preview cannot write to SteamVR.</p>
 <div class="actions"><button id="save">Export mockup</button><button id="savejson">Export JSON</button></div><h3 style="margin-top:26px">Source map</h3><p class="meta">UI and input · src/Panel.cs and VRMouse.cs<br>Rendering · src/Texture.cs<br>Driver · src/HmdShimDriver.cpp<br>Native setup · installer/Setup.cs<br>Guide · CONTRIBUTING.md</p></div></div></section>
-<footer><span>0.4.0-beta.5 &nbsp; · &nbsp; Local simulation</span><span>Release desktop controls &nbsp; <kbd>Ctrl + Alt + M</kbd></span></footer>
+<footer><span>1.0.0 &nbsp; · &nbsp; Local simulation</span><span>Release desktop controls &nbsp; <kbd>Ctrl + Alt + M</kbd></span></footer>
 </main>
 <script type="application/json" id="seed">{}</script>
 <script>
@@ -102,7 +102,7 @@ function save(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}
 $("save").onclick=()=>{if(update())save("VR-Mouse-Controls-preview.html","<!doctype html>"+original.replace(/(<script type="application\/json" id="seed">)[^<]*/,(_,tag)=>tag+JSON.stringify(cfg).replace(/</g,"\\u003c")),"text/html")};
 $("savejson").onclick=()=>{if(update())save("proposed-settings.json",$("json").textContent,"application/json")};
 function review(mode){
- action=mode;$("reviewTitle").textContent=mode+" VR Mouse Controls";
+ action=mode;$("reviewTitle").textContent=mode+" Steam VR Mouse Controls";
  $("simulate").textContent="Simulate "+mode.toLowerCase();
  $("reviewText").textContent=mode==="Remove"?"The native uninstaller would unregister the driver and keep SteamVR preferences.":"Run SteamVR once and close it before using the native setup. Existing navigation drivers may conflict.";
  $("summary").parentElement.hidden=mode==="Remove";step("review");

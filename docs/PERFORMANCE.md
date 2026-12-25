@@ -1,18 +1,18 @@
-# Performance
+# Dashboard memory test
 
-These measurements describe the development rig. The packaged driver has not been benchmarked in a race.
+I measured the Windows helper on my Bigscreen Beyond 2 setup. The original helper created new graphics resources after a long hide. Version 1.0.0 keeps one DirectX device and texture until shutdown or renderer failure. It still releases the bitmap and fonts after eight seconds hidden.
 
-| Sample | Result |
-| --- | --- |
-| Black dashboard build, before first open, 30.38 seconds | 65.18 MiB mean resident, 30.81 MiB private committed, 65.25 MiB peak resident |
-| Same sample, 16 logical processors | 15.625 ms process CPU time, about 0.003% of total CPU capacity |
-| Prior DirectX build, opening and switching panels | 123.6 MiB peak resident in the recorded sample |
-| Isolated 600 redraws including DirectX upload | 1.95 ms per draw with font reuse, 2.00 ms before |
+| Helper measurement | Original | With reuse |
+| --- | ---: | ---: |
+| Resident RAM after first long hide | 80.6 MiB | 81.5 MiB |
+| Resident RAM after tenth long hide | 147.2 MiB | 82.0 MiB |
+| Resident RAM after 45 more seconds hidden | 147.7 MiB | 82.0 MiB |
+| Private commit after that wait | 297.8 MiB | 97.7 MiB |
+| Handles after that wait | 1,199 | 511 |
+| Threads after that wait | 99 | 14 |
 
-Working set and private committed bytes overlap and should not be added. The idle sample excludes the native driver inside vrserver, SteamVR, graphics memory and the game. CPU granularity is coarse at this level. The timing difference may be noise. Redraw time excludes compositor presentation.
+Both tests used one SteamVR session. Each long hide lasted about 11 seconds. Short switches were checked separately. Early automation attempts stalled during tab selection, so the final repeat used a fresh temporary tab process for each hide while the helper stayed running. Its log confirmed ten texture reuses. An accelerated test also used one texture across 600 redraws.
 
-The helper reuses the dashboard image and fonts, skips identical frames and requests release of the DirectX texture after eight seconds hidden. Graphics runtime allocations can remain. Check repeated open and close cycles before drawing conclusions about long-term memory use.
+These are measurements from one PC. Resident memory and private commit overlap. The test does not measure GPU memory, race FPS or perceived flicker. The helper was warm when the comparison started.
 
-## Repeat the test
-
-Run scripts/measure.ps1 with the panel hidden, then with it open, then after hiding it for ten seconds. Save separate outputs. Compare the same replay and OBS settings with the driver disabled and enabled. Track missed frames and compositor timing, including a 30-cycle dashboard open and close test.
+To repeat the check, open the panel, switch away for 11 seconds, record the helper’s memory, handle count and threads, then return. Repeat ten times and check again after another 45 seconds hidden. The optional scripts/measure.ps1 script samples a running helper.

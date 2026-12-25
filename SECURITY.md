@@ -1,6 +1,6 @@
 # Security reporting
 
-The current review target is **0.4.0-beta.5** for Windows x64. There is no separate maintenance branch for earlier prototypes.
+The current review target is **1.0.0** for Windows x64. There is no separate maintenance branch for earlier prototypes.
 
 If you find unexpected input capture, a failure to release controls, an installer writing outside its folder or unintended data disclosure, **avoid posting sensitive details in Issues, Discussions or Discord**.
 
@@ -13,4 +13,4 @@ For immediate recovery, press **Ctrl + Alt + M**, turn Keyboard Backup off if ne
 
 ## Installation boundaries
 
-Run only a trusted package in a standard Windows account. Beta 5 is unsigned. Compare its SHA-256 with a trusted copy of the manifest. A checksum alone cannot prove who published a file. The installer reads the current user's SteamVR paths and relies on the local SteamVR registration tool. Review [privacy](PRIVACY.md) and [the release checklist](RELEASE.md) before testing.
+Run only a trusted package in a standard Windows account. v1.0.0 is unsigned. Compare its SHA-256 with a trusted copy of the manifest. A checksum alone cannot prove who published a file. The installer reads the current user's SteamVR paths and relies on the local SteamVR registration tool. Review [privacy](PRIVACY.md) and [the release checklist](RELEASE.md) before testing.

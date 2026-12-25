@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO.MemoryMappedFiles;
 partial class VRMouse {
@@ -58,6 +58,23 @@ canEscape=true;path="docs/keys.";Draw(true);
 SelectPanel(43);CheckTest(!picking&&Hit(811,730)==40&&Hit(1033,730)==41,"backup on");
 backupKey="";CheckTest(Hit(811,730)==-1&&Hit(1033,730)==42,"backup off");page=0;mode=1;canEscape=true;path="docs/no-key.";Draw(true);
 FreeFrame();CheckTest(frame==null,"frame freed");
+// Simulate a live texture without opening a headset or allocating a GPU device.
+gpu=(PanelTexture)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(PanelTexture));
+var original=gpu;
+frame=new System.Drawing.Bitmap(2,2);
+panelOpen=true;dirty=false;
+UpdatePanelVisibility(false,10);
+UpdatePanelVisibility(false,8009);
+CheckTest(frame!=null && gpu==original,"brief hide");
+UpdatePanelVisibility(true,8009);
+CheckTest(dropAt==0 && !dirty,"brief resume");
+UpdatePanelVisibility(false,9000);
+UpdatePanelVisibility(false,17000);
+CheckTest(frame==null && gpu==original && fonts.Count==0,"release CPU frame only");
+UpdatePanelVisibility(true,18000);
+CheckTest(gpu==original && lastVisual==null && dirty,"redraw on retained texture");
+DropTexture();CheckTest(gpu==null,"session end");
+Console.WriteLine("PASS brief hide, long hide, texture reuse and shutdown");
 dispatcher=new System.Windows.Forms.Control();dispatcher.CreateControl();
 link.Write(0,Environment.TickCount);mode=1;desktopButton=5;exclusive=true;canEscape=true;
 string edges="";
