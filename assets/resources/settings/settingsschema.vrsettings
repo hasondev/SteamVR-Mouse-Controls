@@ -1,0 +1,214 @@
+[
+  {
+    "title": "VR Mouse Controls",
+    "controller": "vrmouse_settings",
+    "show_without_hmd": true,
+    "values": [
+      {
+        "name": "/settings/driver_vrmouse/vrmouse_button",
+        "control": "select",
+        "label": "Mouse Button for VR Clicks",
+        "type": "int",
+        "options": [
+          {
+            "value": 1,
+            "label": "Rear (Mouse 4)"
+          },
+          {
+            "value": 2,
+            "label": "Front (Mouse 5)"
+          },
+          {
+            "label": "Middle (Wheel Click)",
+            "value": 3
+          },
+          {
+            "label": "Left Click",
+            "value": 4
+          },
+          {
+            "label": "Right Click",
+            "value": 5
+          },
+          {
+            "value": 0,
+            "label": "Off"
+          }
+        ]
+      },
+      {
+        "name": "/settings/driver_vrmouse/scroll_sensitivity",
+        "control": "slider",
+        "label": "Scroll Sensitivity (%)",
+        "min": 25,
+        "max": 200,
+        "step": 5,
+        "decimals": 0
+      },
+      {
+        "name": "/settings/driver_vrmouse/exclusive_mouse",
+        "control": "toggle",
+        "label": "Block other desktop clicks and scrolling",
+        "on_label": "Yes",
+        "off_label": "No"
+      },
+      {
+        "control": "label",
+        "label": "When blocking is on, use the box below to choose a Windows left-click button. If it matches your VR button, another is assigned automatically. Press Ctrl + Alt + M to restore Windows controls.",
+        "requires": {
+          "/settings/driver_vrmouse/exclusive_mouse": true
+        }
+      },
+      {
+        "name": "/settings/driver_vrmouse/desktop_left_button",
+        "control": "select",
+        "label": "Windows Left Click (Monitor)",
+        "type": "int",
+        "options": [
+          {
+            "label": "Left Click",
+            "value": 4
+          },
+          {
+            "label": "Right Click",
+            "value": 5
+          },
+          {
+            "label": "Middle (Wheel Click)",
+            "value": 3
+          },
+          {
+            "value": 1,
+            "label": "Rear (Mouse 4)"
+          },
+          {
+            "value": 2,
+            "label": "Front (Mouse 5)"
+          }
+        ],
+        "requires": {
+          "/settings/driver_vrmouse/exclusive_mouse": true
+        }
+      },
+      {
+        "name": "/settings/driver_vrmouse/keyboard_enabled",
+        "control": "toggle",
+        "label": "Keyboard Backup",
+        "on_label": "#{vrmouse}Setting_enable_On",
+        "off_label": "#{vrmouse}Setting_enable_Off",
+        "requires_restart": false
+      },
+      {
+        "name": "/settings/driver_vrmouse/keyboard_click_key",
+        "control": "select",
+        "label": "Keyboard Input",
+        "type": "int",
+        "options": [
+          {
+            "value": 0,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Win"
+          },
+          {
+            "value": 9,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Tab"
+          },
+          {
+            "value": 145,
+            "label": "#{vrmouse}Setting_keyboard_click_key_ScrollLock"
+          },
+          {
+            "value": 93,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Apps"
+          },
+          {
+            "value": 19,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Pause"
+          },
+          {
+            "value": 45,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Insert"
+          },
+          {
+            "value": 36,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Home"
+          },
+          {
+            "value": 35,
+            "label": "#{vrmouse}Setting_keyboard_click_key_End"
+          },
+          {
+            "value": 162,
+            "label": "#{vrmouse}Setting_keyboard_click_key_LeftCtrl"
+          },
+          {
+            "value": 164,
+            "label": "#{vrmouse}Setting_keyboard_click_key_LeftAlt"
+          },
+          {
+            "value": 163,
+            "label": "#{vrmouse}Setting_keyboard_click_key_RightCtrl"
+          },
+          {
+            "value": 165,
+            "label": "#{vrmouse}Setting_keyboard_click_key_RightAlt"
+          },
+          {
+            "value": 112,
+            "label": "F1"
+          },
+          {
+            "value": 113,
+            "label": "F2"
+          },
+          {
+            "value": 114,
+            "label": "F3"
+          },
+          {
+            "value": 115,
+            "label": "F4"
+          },
+          {
+            "value": 116,
+            "label": "F5"
+          },
+          {
+            "value": 117,
+            "label": "F6"
+          },
+          {
+            "value": 118,
+            "label": "F7"
+          },
+          {
+            "value": 119,
+            "label": "F8"
+          },
+          {
+            "value": 120,
+            "label": "F9"
+          },
+          {
+            "value": 121,
+            "label": "F10"
+          },
+          {
+            "value": 122,
+            "label": "F11"
+          },
+          {
+            "value": 123,
+            "label": "F12"
+          },
+          {
+            "value": 124,
+            "label": "F13"
+          }
+        ],
+        "requires": {
+          "/settings/driver_vrmouse/keyboard_enabled": true
+        }
+      }
+    ]
+  }
+]

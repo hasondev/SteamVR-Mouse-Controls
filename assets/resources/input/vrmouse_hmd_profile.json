@@ -1,0 +1,29 @@
+{
+  "jsonid": "input_profile",
+  "controller_type": "vrmouse_hmd",
+  "input_bindingui_mode": "hmd",
+  "input_source": {
+    "/input/system": {
+      "type": "button",
+      "binding_image_point": [
+        132,
+        75
+      ]
+    },
+    "/input/thumbstick": {
+      "type": "joystick",
+      "click": false,
+      "touch": false,
+      "binding_image_point": [
+        132,
+        112
+      ]
+    }
+  },
+  "default_bindings": [
+    {
+      "app_key": "openvr.component.vrcompositor",
+      "binding_url": "vrcompositor_bindings_vrmouse_hmd.json"
+    }
+  ]
+}
