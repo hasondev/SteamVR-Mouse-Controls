@@ -26,6 +26,12 @@ Both side buttons are reserved when mapping is active. If you choose a primary m
 
 ## Repair or remove
 
-Exit SteamVR. In Windows Settings → Apps → Installed apps, find **VR Mouse Controls**, choose **Uninstall** and confirm. You can discard the downloaded installer after installation. SteamVR preferences stay saved. To repair or update, run setup again and select **Repair / update**.
+Exit SteamVR. In Windows Settings → Apps → Installed apps, find **VR Mouse Controls**, choose **Uninstall** and confirm. If the entry is missing, exit SteamVR, reopen the verified setup and choose **Remove**. Keep the setup file until you have confirmed that Windows lists the app. SteamVR preferences stay saved. To repair or update, run setup again and select **Repair / update**.
 
+## Optional setup launcher
 
+For the original **0.4.0-beta.5 Windows x64 download** only, open [VRMouse-Setup.bat](../VRMouse-Setup.bat), choose **Download raw file** and save it beside the extracted **VRMouseControls-Setup.exe**. The launcher is a separate convenience download. You can still run setup directly.
+
+Double-click the batch file to check the setup SHA-256 and open the usual Install, Repair / update or Remove window. You choose the action. Exit SteamVR before changing the installation. The check only confirms a match with the expected file. The installer is unsigned.
+
+To verify without opening setup, run **.\VRMouse-Setup.bat --check** from the extracted folder. Exit codes are 0 for a match, 2 for a missing file and 3 for a mismatch or verification error. Other builds, including local rebuilds, require their own checksums.
