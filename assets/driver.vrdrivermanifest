@@ -1,0 +1,11 @@
+{
+	"alwaysActivate": true,
+	"name" : "vrmouse",
+	"redirectsDisplay": true,
+
+	"hmd_presence" :
+	[
+		"*.*"
+	]
+}
+

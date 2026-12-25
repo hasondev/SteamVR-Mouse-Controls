@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>VR Mouse Controls · Setup preview</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--accent:#66ceff;--dim:#a7b2c2;--line:#2a303a;--ink:#f4f7fb}
+body{margin:0;background:radial-gradient(ellipse at 50% 5%,#172233,#090c11 72%);min-height:100vh;color:var(--ink);font:16px/1.55 "Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+main{width:min(1050px,100%);background:#101319;border:1px solid #353d4a;border-radius:20px;box-shadow:0 35px 100px #0008;overflow:hidden}
+header,footer,nav,.bar,.actions,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:20px 32px;justify-content:space-between;border-bottom:1px solid var(--line);background:#0c0f14}
+.logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:650;letter-spacing:-.5px}
+svg{color:var(--accent)}.tag,.over{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+.tag{border:1px solid #37465a;padding:5px 11px;border-radius:7px;letter-spacing:1px}
+nav{padding:0 31px;gap:24px;border-bottom:1px solid var(--line)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{background:#252b35;border:1px solid #38404b;border-radius:9px;padding:11px 20px;font-weight:600;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{filter:brightness(1.2)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:15px 0 12px;color:var(--dim);font-size:15px}
+nav [aria-current=true]{border-color:var(--accent);color:var(--ink)}
+.primary{background:var(--accent);color:#09131e;border-color:transparent}.primary:hover{filter:brightness(1.06)}
+section{padding:32px;min-height:432px} [hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,4vw,49px);line-height:1.07;letter-spacing:-1.8px;margin:13px 0 18px}h2{font-size:27px;letter-spacing:-.65px;margin:6px 0 12px}h3{font-size:18px}
+p,li{color:var(--dim)}.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center}.actions{margin-top:24px}
+.art{overflow:hidden;border-radius:15px;border:1px solid #293646;background:#030f20}.art img{display:block;width:100%}
+.caption{background:#171c24;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;padding:14px 16px;font-size:14px;align-items:center}
+small,.meta{color:var(--dim);font-size:14px}footer{padding:16px 32px;border-top:1px solid var(--line);justify-content:space-between;background:#0c0f14;color:var(--dim);font-size:14px}
+kbd{background:#21262e;border:1px solid #343c48;color:var(--ink);padding:3px 8px;border-radius:5px;font:600 13px "Segoe UI",sans-serif}
+.row{justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}.row span{color:var(--dim)}
+select,input,textarea{border:1px solid #384252;border-radius:8px;padding:9px 12px;background:#1b2029;max-width:100%}
+label{display:block;color:var(--dim);font-size:14px;margin-top:12px}label input,label textarea{display:block;margin-top:5px;width:100%;color:var(--ink)}
+.pad{display:grid;place-items:center;border:2px dashed #52728a;border-radius:14px;background:#12202a;min-height:162px;text-align:center;padding:16px;user-select:none;touch-action:none;color:var(--accent);font-weight:600;font-size:20px;margin:16px 0}
+.pad:hover{border-color:var(--accent)}.pad.down{background:#1d4352}
+article{max-height:53vh;overflow:auto;padding-right:22px;scrollbar-color:#455365 #13161c}article h1{font-size:34px}article h2{margin-top:26px}article img{max-width:min(100%,670px);display:block;border-radius:12px;margin:18px 0}article p,article li{margin:10px 0}article strong,.hi{color:var(--ink)}
+table{border-collapse:collapse;font-size:15px;width:100%;margin:16px 0}td,th{text-align:left;padding:9px 13px;border-bottom:1px solid var(--line)}th{background:#1b2029}td{color:#c0ccdb}
+#dev .grid{align-items:start}.card{background:#171c24;border:1px solid var(--line);border-radius:13px;padding:20px}pre{white-space:pre-wrap;font-size:14px;color:var(--accent);overflow-wrap:anywhere}
+#configMsg{color:var(--accent);font-size:14px}.step{max-width:720px;margin:auto}
+@media(max-width:780px){body{padding:8px}.grid{grid-template-columns:1fr}header,footer,section{padding:19px}nav{gap:15px;padding:0 16px}nav button{font-size:14px}section{min-height:0}article{max-height:none}.art{max-width:530px}.logo{font-size:17px}.tag{font-size:10px}}
+</style></head>
+<body><main>
+<header><div class="logo"><svg width="28" height="36" viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="5" y="2" width="21" height="32" rx="10"/><path d="M15.5 8v5M1 19v5M1 11v4"/></svg>VR Mouse Controls</div><span class="tag">Private preview · Beta 5</span></header>
+<nav aria-label="Preview sections"><button data-tab="setup" aria-current="true">Setup</button><button data-tab="test">Mouse check</button><button data-tab="read">README</button><button data-tab="dev">Developer</button></nav>
+<section id="setup">
+<div id="start" class="grid"><div><div class="over">SteamVR &nbsp; / &nbsp; Windows x64</div><h1 id="title"></h1><p id="lead"></p>
+<div class="actions"><button class="primary" id="begin">Preview setup →</button><button data-go="test">Test my mouse</button></div>
+<p class="meta" style="margin-top:22px">Simulation only. No files are installed and SteamVR stays untouched.</p></div>
+<div class="art"><img id="mouse" alt="Black mouse with its forward and rear thumb buttons highlighted"><div class="caption"><span>Default VR click</span><kbd id="defaultBtn"></kbd></div></div></div>
+<div id="review" class="step" hidden><div class="over">Setup preview &nbsp; / &nbsp; 01</div><h2 id="reviewTitle">Review the installation</h2><p id="reviewText">For the real installation, run SteamVR once and close it first. Existing navigation drivers may conflict.</p>
+<div class="row"><span>Target</span><b>%LOCALAPPDATA%&#92;Programs&#92;VRMouse</b></div>
+<div class="row"><span>Components</span><b>SteamVR driver and dashboard helper</b></div>
+<div class="row"><span>Startup</span><b>With SteamVR headset activation</b></div>
+<div class="row"><span>Initial controls</span><b id="summary"></b></div>
+<div class="actions"><button id="simulate" class="primary">Simulate installation</button><button data-step="start">Back</button></div></div>
+<div id="done" class="step" hidden><div class="over">Setup preview &nbsp; / &nbsp; 02</div><h2 id="result">Installation preview complete</h2><p id="resultText"></p>
+<div class="actions"><button class="primary" data-go="read">Open README</button><button id="repair">Preview repair</button><button id="remove">Preview removal</button><button data-step="start">Start over</button></div></div>
+</section>
+<section id="test" hidden><div class="grid"><div><div class="over">Compatibility</div><h2>Check a mouse button</h2><p>Point at the test area. Press and release a button, or turn the wheel. Test outside SteamVR if the helper is already capturing buttons.</p>
+<div class="pad" id="pad" tabindex="0" role="group" aria-label="Mouse button test area"><span id="eventText" aria-live="polite">Click or scroll here</span></div>
+<p id="tip">Only events inside this box are checked. No input is saved. Some browsers reserve Back and Forward.</p></div>
+<div class="card"><h3>Standard inputs</h3><div id="buttons"></div><p class="meta" style="margin-top:15px">For extra buttons, try a hardware profile mapped to Back or Forward. For a click-only fallback, map to F13 and choose F13 in Keyboard Backup. Confirm the result in SteamVR.</p></div></div></section>
+<section id="read" hidden><article tabindex="0" id="doc"></article></section>
+<section id="dev" hidden><div class="grid"><div><div class="over">Developer panel</div><h2>Edit the preview</h2><p>Try new copy and defaults. Export a standalone mockup or save the proposed settings for code review. Changes stay in this page.</p>
+<label>Welcome headline<input id="headline" maxlength="75"></label><label>Intro text<textarea id="intro" rows="3" maxlength="240"></textarea></label>
+<div class="row"><label for="button">VR click</label><select id="button"></select></div>
+<div class="row"><label for="sensitivity">Sensitivity (%)</label><input type="number" id="sensitivity" min="25" max="200" step="5"></div>
+<div class="row"><label for="accent">Highlight color</label><input type="color" id="accent"></div>
+<div class="actions"><button id="apply" class="primary">Apply to preview</button><button id="reset">Reset</button></div>
+<p id="configMsg" role="status"></p></div>
+<div class="card"><h3>Suggested defaults</h3><pre id="json"></pre><p class="meta">Merge the proposed keys into assets/resources/settings/default.vrsettings. Keep the other keys. The preview cannot write to SteamVR.</p>
+<div class="actions"><button id="save">Export mockup</button><button id="savejson">Export JSON</button></div><h3 style="margin-top:26px">Source map</h3><p class="meta">UI and input · src/Panel.cs and VRMouse.cs<br>Rendering · src/Texture.cs<br>Driver · src/HmdShimDriver.cpp<br>Native setup · installer/Setup.cs<br>Guide · CONTRIBUTING.md</p></div></div></section>
+<footer><span>0.4.0-beta.5 &nbsp; · &nbsp; Local simulation</span><span>Release desktop controls &nbsp; <kbd>Ctrl + Alt + M</kbd></span></footer>
+</main>
+<script type="application/json" id="seed">{}</script>
+<script>
+const $=id=>document.getElementById(id);
+const images=__IMAGES__,markdown=__MARKDOWN__;
+const original=document.documentElement.outerHTML;
+const base={headline:"Control SteamVR with your mouse.",intro:"Look to aim. Click to select. Hold to drag a window and scroll to adjust its distance.",button:1,sensitivity:100,accent:"#66ceff"};
+const labels=["Off","Rear · Mouse 4","Front · Mouse 5","Middle · Wheel","Left click","Right click"];
+let cfg={...base,...JSON.parse($("seed").textContent)},action="Install";
+function tab(id){document.querySelectorAll("section").forEach(el=>el.hidden=el.id!==id);document.querySelectorAll("[data-tab]").forEach(el=>el.setAttribute("aria-current",el.dataset.tab===id));}
+function step(id){for(let x of ["start","review","done"])$(x).hidden=id!==x;}
+document.querySelectorAll("[data-tab],[data-go],[data-step]").forEach(el=>el.onclick=()=>el.dataset.step?step(el.dataset.step):tab(el.dataset.tab||el.dataset.go));
+$("mouse").src=images.mouse;
+for(let i of [1,2,3,4,5,0])$("button").add(new Option(labels[i],i));
+function refresh(){
+ $("title").textContent=cfg.headline;$("lead").textContent=cfg.intro;$("defaultBtn").textContent=labels[cfg.button];
+ $("summary").textContent=labels[cfg.button]+"  /  "+cfg.sensitivity+"%";
+ document.documentElement.style.setProperty("--accent",cfg.accent);
+ $("json").textContent=JSON.stringify({driver_vrmouse:{vrmouse_button:cfg.button,scroll_sensitivity:cfg.sensitivity}},null,2);
+ for(let k of Object.keys(base))$(k).value=cfg[k];
+}
+refresh();
+function update(){
+ let v=+$("sensitivity").value;
+ if(!Number.isInteger(v)||v<25||v>200||v%5||!$("headline").value.trim()||!$("intro").value.trim()){
+ $("configMsg").textContent="Enter a headline, an intro and 25–200% in steps of 5.";return false;}
+ cfg={headline:$("headline").value.trim(),intro:$("intro").value.trim(),accent:$("accent").value,button:+$("button").value,sensitivity:v};refresh();$("configMsg").textContent="Applied to this mockup only.";return true;
+}
+$("apply").onclick=()=>{if(update()){step("start");tab("setup")}};
+$("reset").onclick=()=>{cfg={...base};refresh();$("configMsg").textContent="Defaults restored."};
+function save(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$("save").onclick=()=>{if(update())save("VR-Mouse-Controls-preview.html","<!doctype html>"+original.replace(/(<script type="application\/json" id="seed">)[^<]*/,(_,tag)=>tag+JSON.stringify(cfg).replace(/</g,"\\u003c")),"text/html")};
+$("savejson").onclick=()=>{if(update())save("proposed-settings.json",$("json").textContent,"application/json")};
+function review(mode){
+ action=mode;$("reviewTitle").textContent=mode+" VR Mouse Controls";
+ $("simulate").textContent="Simulate "+mode.toLowerCase();
+ $("reviewText").textContent=mode==="Remove"?"The native uninstaller would unregister the driver and keep SteamVR preferences.":"Run SteamVR once and close it before using the native setup. Existing navigation drivers may conflict.";
+ $("summary").parentElement.hidden=mode==="Remove";step("review");
+}
+$("begin").onclick=()=>review("Install");$("repair").onclick=()=>review("Repair");$("remove").onclick=()=>review("Remove");
+$("simulate").onclick=()=>{
+ $("result").textContent=action+" preview complete";
+ $("resultText").textContent=(action==="Remove"?"Your saved preferences would remain.":"After a real installation, open SteamVR Settings → VR Mouse Controls. Start with "+labels[cfg.button]+" and Right Ctrl as backup.")+" This was a simulation. Nothing changed on this PC.";
+ $("repair").hidden=$("remove").hidden=action==="Remove";step("done");
+};
+const pad=$("pad"),lookup=[4,3,5,1,2],codes=["Left","Wheel press","Right","Back","Forward"];
+for(let i of [3,4,1,0,2]){let row=document.createElement("div");row.className="row";row.innerHTML="<span>"+codes[i]+"</span><b>"+labels[lookup[i]]+"</b>";$("buttons").append(row)}
+function test(e){e.preventDefault();let wheel=e.type==="wheel",key=lookup[e.button];
+ $("eventText").textContent=wheel?(e.deltaY<0?"Wheel up":e.deltaY>0?"Wheel down":"Horizontal wheel"):key?labels[key]+" · "+(e.type==="mousedown"?"pressed":"released"):"Extra button "+e.button;
+ $("tip").textContent=key||wheel?"The browser received this input. Confirm it in SteamVR before enabling desktop blocking.":"Try assigning this control to Back or Forward in your mouse software.";
+ pad.classList.toggle("down",e.type==="mousedown")}
+for(let ev of ["mousedown","mouseup","wheel"])pad.addEventListener(ev,test,{passive:false});
+for(let ev of ["auxclick","contextmenu","click"])pad.addEventListener(ev,e=>e.preventDefault());
+pad.onmouseleave=()=>pad.classList.remove("down");
+const esc=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+let table=false;
+for(let raw of markdown.split(/\r?\n/)){
+ const s=raw.trim();if(!s)continue;
+ const img=s.match(/^!\[(.*?)\]\(docs\/([\w-]+)\.png\)/);
+ if(img){const pic=new Image();pic.src=images[img[2]];pic.alt=img[1];$("doc").append(pic);continue;}
+ const inline=z=>esc(z).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\([^)]+\)/g,"<strong>$1</strong>");
+ if(s.startsWith("|")){
+ if(s.includes("---"))continue;
+ let cell=table?"td":"th";if(!table){table=document.createElement("table");$("doc").append(table)}
+ let tr=table.insertRow();for(let x of s.split("|").slice(1,-1)){let el=document.createElement(cell);el.innerHTML=inline(x.trim());tr.append(el)}continue;}
+ table=false;let p=document.createElement(s.startsWith("## ")?"h2":s.startsWith("# ")?"h1":"p");p.innerHTML=inline(s.replace(/^#+ /,"").replace(/^- /,"• "));$("doc").append(p);
+}
+if(location.hash==="#developer")tab("dev");</script></body></html>
+
+

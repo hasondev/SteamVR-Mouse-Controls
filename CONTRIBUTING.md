@@ -28,3 +28,9 @@ Keep mouse IDs consistent across the helper, settings schema, documentation and 
 ## Review
 
 Build using BUILD.md. Exercise both successful and failed recovery, a held button during disconnect and a blocked desktop. Review RELEASE.md before sharing a binary. Include the Windows and SteamVR versions, headset, actual button signals and reproducible steps in bug reports. Remove usernames, computer paths and private logs. Never attach a whole SteamVR config.
+
+## Opening a change
+
+Start with a bug, compatibility report or feature request in Issues. Check the [roadmap](ROADMAP.md) first. Use [private security reporting](SECURITY.md) for sensitive problems. Follow the [community guidelines](CODE_OF_CONDUCT.md).
+
+Open a focused pull request against main. Run the offline checks with `node tests/preview.cjs` and use [the build guide](BUILD.md) for Windows tests. Mention skipped hardware checks. Keep build output, personal data and credentials out of commits. The maintainer reviews changes and manages releases.

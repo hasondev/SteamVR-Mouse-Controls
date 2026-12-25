@@ -1,0 +1,91 @@
+{
+  "action_manifest_version": 0,
+  "alias_info": {},
+  "app_key": "openvr.component.vrcompositor",
+  "bindings": {
+    "/actions/lasermouse": {
+      "poses": [
+        {
+          "output": "/actions/lasermouse/in/pointer",
+          "path": "/user/head/pose/raw"
+        }
+      ],
+      "sources": [
+        {
+          "inputs": {
+            "click": {
+              "output": "/actions/lasermouse/in/leftclick"
+            }
+          },
+          "mode": "button",
+          "path": "/user/head/input/system"
+        }
+      ]
+    },
+    "/actions/system": {
+      "sources": [
+        {
+          "inputs": {
+            "click": {
+              "output": "/actions/system/in/opendashboard"
+            }
+          },
+          "mode": "button",
+          "path": "/user/head/input/system"
+        }
+      ]
+    },
+    "/actions/lasermouse_secondary": {
+      "poses": [],
+      "sources": [
+        {
+          "inputs": {
+            "click": {
+              "output": "/actions/lasermouse_secondary/in/SwitchLaserHand"
+            }
+          },
+          "mode": "button",
+          "path": "/user/head/input/system"
+        }
+      ]
+    },
+    "/actions/scroll_smooth": {
+      "sources": [
+        {
+          "inputs": {
+            "scroll": {
+              "output": "/actions/scroll_smooth/in/scroll"
+            }
+          },
+          "mode": "scroll",
+          "parameters": {
+            "scroll_mode": "smooth"
+          },
+          "path": "/user/head/input/thumbstick"
+        }
+      ]
+    },
+    "/actions/scroll_discrete": {
+      "sources": [
+        {
+          "inputs": {
+            "scroll": {
+              "output": "/actions/scroll_discrete/in/scroll"
+            }
+          },
+          "mode": "scroll",
+          "parameters": {
+            "scroll_mode": "discrete"
+          },
+          "path": "/user/head/input/thumbstick"
+        }
+      ]
+    }
+  },
+  "category": "steamvr_input",
+  "controller_type": "vrmouse_hmd",
+  "description": "",
+  "name": "VR Mouse dashboard controls",
+  "options": {},
+  "simulated_actions": []
+}
