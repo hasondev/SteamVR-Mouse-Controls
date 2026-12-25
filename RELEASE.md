@@ -21,6 +21,12 @@ Private release candidate for evaluation. No upload, public release or performan
 
 In a separate isolated test on Windows 11 Pro, the checksummed beta 5 installer logic used Valve's registration tool with a temporary paths file and Windows registry area. Installation registered one test driver. Repair restored a missing helper byte for byte. Removal using the cached setup cleared the registration, app entry and program folder after the test download was moved away. An unrelated test registration and all 17 monitored live files were unchanged. This test exercised the installer logic directly. A clean desktop install, packaged headset session and uninstall through Windows Settings still need verification.
 
+### Live test on an existing Windows account
+
+The original beta 5 setup completed through the installer window after the development driver was unregistered. SteamVR loaded the packaged driver, started one helper and opened the dashboard. The log recorded Ctrl + Alt + M releasing desktop capture. The cached uninstaller and registration existed, but the entry did not appear in the initial Installed apps search. Verify removal through Windows Settings before claiming that path works. Confirm mouse drag and wheel distance in the headset. Clean-machine validation remains open.
+
+The separate setup launcher passed checks for a matching executable, a missing file and a mismatched file.
+
 ## Before releasing
 
 - [ ] Use a clean Windows x64 account and the exact packaged binaries. Confirm real registration, cold startup, one helper, stable and beta SteamVR channels, repair, rollback and uninstall. Check that preferences and unrelated drivers survive.

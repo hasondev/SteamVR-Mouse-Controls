@@ -29,6 +29,8 @@ I built this for my Bigscreen Beyond 2 because reaching for a VR controller is a
 
 **For testers** extract VR-Mouse-Controls-0.4.0-beta.5-windows-x64.zip and read START-HERE.md before running VRMouseControls-Setup.exe. Use a separate test PC if you already have a development installation. The packaged driver still needs clean-machine validation.
 
+[Optional setup launcher](VRMouse-Setup.bat) · [How to verify beta 5](docs/INSTALL.md#optional-setup-launcher)
+
 **For developers** browse the [source](src), [installer](installer) and [tests](tests). See the [source review](docs/REVIEW.md) for limitations. Preview.html works offline and does not install anything.
 
 
@@ -79,10 +81,14 @@ Setup checks for a conflicting external VR Mouse or KeyboardNav driver. Use its 
 
 ## Removal and privacy
 
-Exit SteamVR. In Windows Settings → Apps → Installed apps, find **VR Mouse Controls**, choose **Uninstall** and confirm. You can discard the downloaded installer after installation. SteamVR preferences stay saved. To repair or update, run setup again and select **Repair / update**. The helper uses a Windows mouse hook and the driver checks the selected key. Input and settings stay local. The helper logs status changes to bin\\win64\\VRMouse.log. Review logs and remove personal paths before sharing. Do not post private SteamVR configuration files.
+Exit SteamVR. In Windows Settings → Apps → Installed apps, find **VR Mouse Controls**, choose **Uninstall** and confirm. If the entry is missing, exit SteamVR, reopen the verified setup and choose **Remove**. Keep the setup file until you have confirmed that Windows lists the app. SteamVR preferences stay saved. To repair or update, run setup again and select **Repair / update**. The helper uses a Windows mouse hook and the driver checks the selected key. Input and settings stay local. The helper logs status changes to bin\\win64\\VRMouse.log. Review logs and remove personal paths before sharing. Do not post private SteamVR configuration files.
 
 ## Developers
 
 See [BUILD.md](BUILD.md), [CONTRIBUTING.md](CONTRIBUTING.md) and the [release checklist](RELEASE.md). The mockup is editable in Preview.html. Tests use simulated registration. An end-to-end clean-install test remains outstanding.
 
 Derived from Matthieu Bucchianeri's [SteamVR Dashboard KeyboardNav 0.4](https://github.com/mbucchia/SteamVR-Dashboard-KeyboardNav/tree/0.4). No separate KeyboardNav installation is required. See the [MIT license](LICENSE) and [third-party notices](licenses) for OpenVR, Microsoft Detours and WIL. SteamVR and headset names belong to their respective owners.
+
+## Support the project
+
+Thanks for trying this in your rig. If it makes your time in VR easier, a star or a [short test report](https://github.com/hasondev/VR-Mouse-Controls/issues/new?template=session.md) helps me decide what to improve next. Tips are never required.
