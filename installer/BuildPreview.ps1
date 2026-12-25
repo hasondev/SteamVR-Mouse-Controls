@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $images=@{}
-foreach($n in 'mouse','dashboard','windows'){
+foreach($n in 'mouse','mouse-routing','dashboard','windows','desktop'){
     $images[$n]='data:image/png;base64,'+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$root\docs\$n.png"))
 }
 $html=Get-Content "$PSScriptRoot\Preview.template.html" -Raw
