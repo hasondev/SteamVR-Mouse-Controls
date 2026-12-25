@@ -1,0 +1,18 @@
+# Build and test
+
+Use Windows x64, Visual Studio 2022 C++ build tools with the Windows SDK, .NET Framework 4.8 and PowerShell 7. From an x64 Developer PowerShell with cl.exe on PATH, run the following from the root.
+
+    pwsh -NoProfile -File .\build.ps1
+
+The script fetches Detours 4.0.1 and Microsoft.Windows.ImplementationLibrary 1.0.250325.1 from NuGet and the pinned OpenVR x64 DLL from Valve. It checks the DLL hash before packaging. Source headers and bindings ship with this project. Build output stays under build/. Release assets can be copied from build/VRMouseControls-Setup.exe. Do not include build/ in the source archive.
+
+The driver receives button state and signed wheel events from the helper via a session-local named memory mapping. The driver heartbeat and PID gate mouse capture. The helper checks the current OpenVR runtime path. Keyboard clicks are independent of mouse state. The dashboard and desktop use the driver_vrmouse section of SteamVR settings.
+
+The installer unpacks an embedded ZIP for the current account. It checks the SteamVR path registry, refuses an existing unmanaged target or conflicting navigation driver, and attempts rollback if registration fails. Setup tests use a temporary directory and simulated registration. They do not exercise a live SteamVR runtime.
+
+The tests cover five mouse buttons, wheel routing, desktop click reservation, unavailable recovery shortcut, stale driver, dashboard hit targets, slider values, hold logic and installation lifecycle. Hardware validation is separate. The image under docs/dashboard.png is rendered by the test harness with sample settings.
+
+Upstream sources include KeyboardNav tag 0.4, OpenVR native headers and driverlog at ae46a8dd0172580648c8922658a100439115d3eb, and the OpenVR C# interface and runtime library at 89a78f2224fae83a99334ee87609be92daed17f1.
+
+
+Run node tests/preview.cjs with Node 20 or newer for an offline smoke test of the preview controls and exported settings. It uses a simulated document and requires no npm packages. Rebuild Preview.html separately with ./installer/BuildPreview.ps1.
