@@ -2,7 +2,7 @@
 
 **Private beta · 0.4.0-beta.5 · Windows x64 · Unsigned**
 
-[Install](docs/INSTALL.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md)
+[Install](docs/INSTALL.md) · [Update or roll back](docs/UPGRADES.md) · [Report a session](https://github.com/hasondev/VR-Mouse-Controls/issues/new?template=session.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md)
 
 
 I built this for my Bigscreen Beyond 2 because reaching for a VR controller is a hassle once I’m settled into my sim racing rig. My mouse is already beside the wheel, so why not control the SteamVR dashboard with just my head and mouse?
