@@ -6,7 +6,7 @@
 
 - Hold your Keyboard Backup key to drag SteamVR dashboard windows. Short taps still click. When you use both the mouse and keyboard, the last release ends the drag.
 - Reuse one DirectX device and texture when reopening the dashboard. After eight seconds hidden, the helper releases its drawing bitmap and fonts. This fixes the repeated resource buildup seen in the beta. [See the test results](docs/PERFORMANCE.md).
-- Updated the Windows installer and optional setup verifier for Steam VR Mouse Controls. The SteamVR settings tab is still called **VR Mouse Controls**.
+- Updated the Windows installer and optional setup verifier for SteamVR Mouse Controls. The SteamVR settings tab is still called **VR Mouse Controls**.
 
 ## Beta · Initial release
 

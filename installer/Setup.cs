@@ -11,8 +11,8 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Steam VR Mouse Controls Setup")]
-[assembly: AssemblyProduct("Steam VR Mouse Controls")]
+[assembly: AssemblyTitle("SteamVR Mouse Controls Setup")]
+[assembly: AssemblyProduct("SteamVR Mouse Controls")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyInformationalVersion("1.0.0")]
 namespace VRMouseSetup {
@@ -42,7 +42,7 @@ namespace VRMouseSetup {
         try{
             using(var k=hive.CreateSubKey(Entry)){
                 k.SetValue("UninstallString",Command);
-                k.SetValue("DisplayName","Steam VR Mouse Controls");
+                k.SetValue("DisplayName","SteamVR Mouse Controls");
                 k.SetValue("DisplayIcon","\""+Cached+"\",0");
                 k.SetValue("InstallLocation",Target);
                 k.SetValue("NoModify",1);
@@ -184,21 +184,21 @@ namespace VRMouseSetup {
         b.FlatAppearance.BorderSize=0;Controls.Add(b);return b;
     }
     internal Window(Installer engine){
-        setup=engine;Text="Steam VR Mouse Controls Setup";StartPosition=FormStartPosition.CenterScreen;
+        setup=engine;Text="SteamVR Mouse Controls Setup";StartPosition=FormStartPosition.CenterScreen;
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
         FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;ClientSize=new Size(544,437);
         BackColor=Color.FromArgb(8,9,11);
         AddText("STEAMVR     /     WINDOWS x64     /     v1.0.0",26,25,10,Color.FromArgb(100,201,255),FontStyle.Bold);
-        AddText("Steam VR Mouse Controls",53,60,23,Color.White,FontStyle.Bold);
+        AddText("SteamVR Mouse Controls",53,60,23,Color.White,FontStyle.Bold);
         AddText("Look to aim. Click to select. Hold and scroll to move a floating window closer or farther away.",121,62,12,Color.White);
-        AddText("Exit SteamVR first. Install for this Windows account. To uninstall later, open Windows Settings > Apps > Installed apps and find Steam VR Mouse Controls.",194,64,10.5f,Color.LightSteelBlue);
+        AddText("Exit SteamVR first. Install for this Windows account. To uninstall later, open Windows Settings > Apps > Installed apps and find SteamVR Mouse Controls.",194,64,10.5f,Color.LightSteelBlue);
         AddText("Both side buttons are reserved in VR by default.\nCtrl + Alt + M restores desktop controls.",261,56,10.5f,Color.White,FontStyle.Bold);
         install=ActionButton("Install",30,true);remove=ActionButton("Remove",197,false);
         var close=ActionButton("Close",364,false);CancelButton=close;
         close.Click+=(s,e)=>Close();install.Click+=(s,e)=>Go(false);remove.Click+=(s,e)=>Go(true);
         var help=new LinkLabel{Text="Readme and mouse compatibility",Location=new Point(30,388),Size=new Size(460,32),LinkColor=Color.FromArgb(100,201,255),Font=new Font("Segoe UI",10)};
         help.LinkClicked+=delegate{
-           using(var pane=new Form{Text="Steam VR Mouse Controls   /   README",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(690,520)})
+           using(var pane=new Form{Text="SteamVR Mouse Controls   /   README",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(690,520)})
            using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("readme"))){
               pane.Controls.Add(new RichTextBox{Dock=DockStyle.Fill,ReadOnly=true,BackColor=BackColor,ForeColor=Color.White,Font=new Font("Segoe UI",11),Text=reader.ReadToEnd(),DetectUrls=false});
               pane.ShowDialog(this);
@@ -266,9 +266,9 @@ namespace VRMouseSetup {
         if(args.Length==1&&args[0]=="/uninstall"){
             try{
                 engine.CheckClosed();
-                if(!engine.Installed)throw new IOException("Steam VR Mouse Controls is not installed for this account.");
+                if(!engine.Installed)throw new IOException("SteamVR Mouse Controls is not installed for this account.");
                 StartRemoval();
-            }catch(Exception ex){MessageBox.Show(ex.Message,"Steam VR Mouse Controls");}
+            }catch(Exception ex){MessageBox.Show(ex.Message,"SteamVR Mouse Controls");}
             return;
         }
         bool removal=args.Length==2&&args[0]=="/confirm-remove";
@@ -283,11 +283,11 @@ namespace VRMouseSetup {
             if(!first)return;
             try{
                 if(removal){
-                    if(MessageBox.Show("Remove Steam VR Mouse Controls from this account? SteamVR preferences will be kept.","Steam VR Mouse Controls",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes)
-                        MessageBox.Show(engine.Run(true),"Steam VR Mouse Controls");
+                    if(MessageBox.Show("Remove SteamVR Mouse Controls from this account? SteamVR preferences will be kept.","SteamVR Mouse Controls",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes)
+                        MessageBox.Show(engine.Run(true),"SteamVR Mouse Controls");
                 }else Application.Run(new Window(engine));
             }
-            catch(Exception ex){MessageBox.Show(ex.Message,"Steam VR Mouse Controls Setup");}
+            catch(Exception ex){MessageBox.Show(ex.Message,"SteamVR Mouse Controls Setup");}
         }
     }
  }

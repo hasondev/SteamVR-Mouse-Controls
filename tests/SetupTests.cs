@@ -9,7 +9,7 @@ class Sim : Installer {
     internal void Listed(bool expected){
         using(var k=Registry.CurrentUser.OpenSubKey(Entry)){
             if(expected!=(k!=null))throw new Exception("Incorrect app listing");
-            if(expected&&((string)k.GetValue("DisplayName")!="Steam VR Mouse Controls"||
+            if(expected&&((string)k.GetValue("DisplayName")!="SteamVR Mouse Controls"||
                 (string)k.GetValue("DisplayVersion")!="1.0.0"||
                 (string)k.GetValue("UninstallString")!="\""+Cached+"\" /uninstall"||
                 !File.ReadAllBytes(Cached).SequenceEqual(File.ReadAllBytes(typeof(Sim).Assembly.Location))))

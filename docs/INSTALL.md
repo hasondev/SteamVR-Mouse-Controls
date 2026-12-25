@@ -1,4 +1,4 @@
-# Start here — Steam VR Mouse Controls 1.0.0
+# Start here — SteamVR Mouse Controls 1.0.0
 
 This unsigned Windows x64 build registers a SteamVR driver for the current user. Only run builds you trust. Use a test machine first. To explore without installing, open Preview.html from the source ZIP.
 
@@ -12,7 +12,7 @@ This unsigned Windows x64 build registers a SteamVR driver for the current user.
 
    To check the ZIP as well, run this in the folder containing the download.
 
-       Get-FileHash .\Steam-VR-Mouse-Controls-1.0.0-windows-x64.zip -Algorithm SHA256
+       Get-FileHash .\SteamVR-Mouse-Controls-1.0.0-windows-x64.zip -Algorithm SHA256
 
 4. Run VRMouseControls-Setup.exe and choose Install. The per-user target is %LOCALAPPDATA%\Programs\VRMouse. The driver starts the helper on headset activation. It does not require Windows sign-in startup.
 5. Start SteamVR. On the monitor open Settings → VR Mouse Controls. Start with Rear (Mouse 4), sensitivity 100%, blocking No and Keyboard Backup Right Ctrl. Existing preferences can override defaults.
@@ -26,7 +26,7 @@ Both side buttons are reserved when mapping is active. If you choose a primary m
 
 ## Repair or remove
 
-Exit SteamVR. In Windows Settings → Apps → Installed apps, find **Steam VR Mouse Controls**, choose **Uninstall** and confirm. If the entry is missing, exit SteamVR, reopen the verified setup and choose **Remove**. Keep the setup file until you have confirmed that Windows lists the app. SteamVR preferences stay saved. Close the confirmation window to let Windows PowerShell clean up the temporary uninstaller. If your PC blocks PowerShell, use **Remove** from the extracted installer instead. To repair or update, run setup again and select **Repair / update**.
+Exit SteamVR. In Windows Settings → Apps → Installed apps, find **SteamVR Mouse Controls**, choose **Uninstall** and confirm. If the entry is missing, exit SteamVR, reopen the verified setup and choose **Remove**. Keep the setup file until you have confirmed that Windows lists the app. SteamVR preferences stay saved. Close the confirmation window to let Windows PowerShell clean up the temporary uninstaller. If your PC blocks PowerShell, use **Remove** from the extracted installer instead. To repair or update, run setup again and select **Repair / update**.
 
 ## Optional setup launcher
 
