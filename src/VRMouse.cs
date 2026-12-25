@@ -320,23 +320,34 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
  string s="Escape="+canEscape+" Exclusive="+exclusive+" DesktopLeft="+desktopButton+" Mapping="+(active&&hook!=IntPtr.Zero)+" Depth wheel="+(Ready()&&link.ReadInt32(24)==1)+" Standalone driver="+Ready()+" mode="+mode+" hook="+(hook!=IntPtr.Zero)+" error="+lastError;
  if(previous!=s){Log(s);dirty=true;previous=s;}
  }
+ // One device and texture per helper session. Only discard CPU-side
+ // drawing resources while hidden. DropTexture still runs on error/exit.
+ static void UpdatePanelVisibility(bool visible,long now){
+    if(visible){
+       dropAt=0;
+       if(!panelOpen && !fallback && (gpu==null || frame==null)){
+          lastVisual=null;
+          dirty=true;
+       }
+    }else if(gpu==null){
+       FreeFrame();
+    }else if(frame!=null){
+       if(dropAt==0)dropAt=now+8000;
+       if(now>=dropAt){
+          FreeFrame();
+          Log("Hidden dashboard frame released; DirectX retained");
+       }
+    }
+    panelOpen=visible;
+ }
  static long nextStopCheck; static bool CheckStop(){nextStopCheck=time.ElapsedMilliseconds+900;return File.Exists(path+"stop");} static long dropAt; static long clearAt; static void Tick(){
  VREvent_t ev=new VREvent_t();
  while(sys.PollNextEvent(ref ev,size))if(ev.eventType==700){sys.AcknowledgeQuit_Exiting();Application.ExitThread();return;}
  if(held&&link!=null)link.Write(16,Environment.TickCount);if(time.ElapsedMilliseconds>=nextUpdate){Update();nextUpdate=time.ElapsedMilliseconds+750;}
  if(time.ElapsedMilliseconds>=nextStopCheck&&CheckStop()&&!held&&captured==0){Application.ExitThread();return;}
  bool visible=o.IsOverlayVisible(panel)&&o.IsDashboardVisible();
- if(visible){dropAt=0;if(!panelOpen&&gpu==null&&!fallback){lastVisual=null;dirty=true;}}
- panelOpen=visible;
+ UpdatePanelVisibility(visible,time.ElapsedMilliseconds);
  if(!visible){
- if(gpu!=null){
- if(dropAt==0)dropAt=time.ElapsedMilliseconds+8000;
- if(time.ElapsedMilliseconds>=dropAt){
- o.ClearOverlayTexture(panel);if(frame!=null)Push(frame,panel);
- DropTexture();Log("Hidden dashboard texture released");
- FreeFrame();
- }
- }else FreeFrame();
  if(hover!=-1||overSpeed||draggingSpeed)dirty=true;EndSpeed();overSpeed=false;localPress=-1;hover=-1;}
  int delay=visible?30:300;
  if(timer.Interval!=delay)timer.Interval=delay;
@@ -380,7 +391,11 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
  }
  if(ev.eventType==304){clearAt=time.ElapsedMilliseconds+85;}if(ev.eventType==501&&!visible){EndSpeed();overSpeed=false;localPress=-1;hover=-1;armed=-1;dirty=true;}
  }
- if(clearAt!=0&&time.ElapsedMilliseconds>=clearAt){clearAt=0;hover=-1;overSpeed=false;dirty=true;}ApplyPending(); if(dirty&&visible)Draw(false);
+ if(clearAt!=0&&time.ElapsedMilliseconds>=clearAt){clearAt=0;hover=-1;overSpeed=false;dirty=true;}ApplyPending(); if(dirty&&visible){
+    bool resuming=gpu!=null && frame==null;
+    Draw(false);
+    if(resuming && gpu!=null && !fallback)Log("Dashboard DirectX texture reused");
+ }
  }
  [STAThread] static void Main(string[] args){
  bool first;

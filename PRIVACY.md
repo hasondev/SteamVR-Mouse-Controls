@@ -1,6 +1,6 @@
 # Privacy and input handling
 
-VR Mouse Controls runs on your Windows account alongside SteamVR. The beta 5 driver, helper and installer have no project analytics, account sign-in or automatic log upload in the reviewed code. SteamVR, Windows, GitHub and mouse utilities have their own data practices. Building from source retrieves dependencies from NuGet and GitHub.
+VR Mouse Controls runs on your Windows account alongside SteamVR. The v1.0.0 driver, helper and installer have no project analytics, account sign-in or automatic log upload in the reviewed code. SteamVR, Windows, GitHub and mouse utilities have their own data practices. Building from source retrieves dependencies from NuGet and GitHub.
 
 ## What is active while you use VR?
 
