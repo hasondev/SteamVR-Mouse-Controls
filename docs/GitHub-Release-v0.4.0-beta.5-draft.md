@@ -48,7 +48,9 @@ I built this for my Bigscreen Beyond 2 because reaching for a VR controller is a
 
 The installed development helper averaged 65.2 MiB of resident RAM over a 30-second idle sample before opening the panel. The active dashboard uses extra graphics resources. No in-race FPS benefit is claimed.
 
-The x64 build and automated input and setup tests passed. Registration was simulated. The packaged driver and OpenVR library differ from the development installation. Clean-machine installation, upgrade, removal and cross-headset testing remain open.
+The x64 build and automated input and setup tests passed. The automated setup suite used simulated registration.
+
+In a separate isolated test on Windows 11 Pro, the checksummed beta 5 installer logic used Valve's registration tool with a temporary paths file and Windows registry area. Installation registered one test driver. Repair restored a missing helper byte for byte. Removal using the cached setup cleared the registration, app entry and program folder after the test download was moved away. An unrelated test registration and all 17 monitored live files were unchanged. This test exercised the installer logic directly. A clean desktop install, packaged headset session and uninstall through Windows Settings still need verification. The packaged driver and OpenVR library differ from the development installation. Clean-machine installation, upgrade, removal and cross-headset testing remain open.
 
 The same mapping applies to all mice. Try mapping vendor-specific buttons to hardware Back or Forward. F13 through Keyboard Backup is a click-only fallback. Software-generated clicks, elevated applications and raw input can behave differently.
 

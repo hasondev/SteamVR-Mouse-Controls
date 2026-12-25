@@ -17,6 +17,10 @@ Private release candidate for evaluation. No upload, public release or performan
 - [x] Test key picker targets and backup switch in the isolated input tests.
 - [x] Exercise installation, repair, removal, rollback and file preservation with a simulated registrar in a temporary directory.
 
+### Isolated installer check
+
+In a separate isolated test on Windows 11 Pro, the checksummed beta 5 installer logic used Valve's registration tool with a temporary paths file and Windows registry area. Installation registered one test driver. Repair restored a missing helper byte for byte. Removal using the cached setup cleared the registration, app entry and program folder after the test download was moved away. An unrelated test registration and all 17 monitored live files were unchanged. This test exercised the installer logic directly. A clean desktop install, packaged headset session and uninstall through Windows Settings still need verification.
+
 ## Before releasing
 
 - [ ] Use a clean Windows x64 account and the exact packaged binaries. Confirm real registration, cold startup, one helper, stable and beta SteamVR channels, repair, rollback and uninstall. Check that preferences and unrelated drivers survive.
