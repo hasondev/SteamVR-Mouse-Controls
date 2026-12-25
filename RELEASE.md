@@ -27,6 +27,10 @@ The original beta 5 setup completed through the installer window after the devel
 
 The separate setup launcher passed checks for a matching executable, a missing file and a mismatched file.
 
+## Unreleased keyboard hold fix
+
+The shared input tests passed a simulated 15-second key hold, quick taps, both input release orders and loss of mouse heartbeat. SteamVR loaded the patched driver with Right Ctrl selected. Verify a physical keyboard grab, sustained drag and release in the headset before packaging.
+
 ## Before releasing
 
 - [ ] Use a clean Windows x64 account and the exact packaged binaries. Confirm real registration, cold startup, one helper, stable and beta SteamVR channels, repair, rollback and uninstall. Check that preferences and unrelated drivers survive.
@@ -38,6 +42,6 @@ The separate setup launcher passed checks for a matching executable, a missing f
 
 ## Limits
 
-The packaged driver launches a sibling helper. Development installations may use a separate dashboard registration. Setup refuses a conflicting registration. Neither an in-place migration nor a clean installation has been validated on this PC. Mouse controls are shared across devices. Vendor-only commands and injected macros may be unavailable. F13 is a click-only fallback. A working development setup should stay on its current build until packaged hardware tests pass.
+The packaged driver launches a sibling helper. Development installations may use a separate dashboard registration. Setup refuses a conflicting registration. Neither an in-place migration nor a clean installation has been validated on this PC. Mouse controls are shared across devices. Vendor-only commands and injected macros may be unavailable. F13 is a click-only fallback in the beta 5 download. A working development setup should stay on its current build until packaged hardware tests pass.
 
 
