@@ -1,16 +1,9 @@
-# Security reporting
+# Report a security issue
 
-The current review target is **1.0.0** for Windows x64. There is no separate maintenance branch for earlier prototypes.
+If VR Mouse Controls clicks or types when you don’t expect it, or you think it shared private information, please tell me privately.
 
-If you find unexpected input capture, a failure to release controls, an installer writing outside its folder or unintended data disclosure, **avoid posting sensitive details in Issues, Discussions or Discord**.
+On GitHub, go to **Security → Advisories → Report a vulnerability**. If that option is missing, open an issue asking how to contact me privately. Leave the details out of the public issue.
 
-- While the repository is private, use the private channel through which the maintainer invited you. Ask for a confidential reporting route before sending any evidence.
-- When available, use **Security → Advisories → Report a vulnerability** on GitHub. If the button is absent, request a private contact from the maintainer without disclosing the problem publicly.
+In your private message, tell me what happened, what you were doing and which version you used. Please leave out personal information and full logs.
 
-Include the build and file hash, Windows version, SteamVR channel, impact, relevant settings and minimal safe reproduction steps. Redact account names, device IDs, local paths and tokens. Do not send entire logs or personal configurations.
-
-For immediate recovery, press **Ctrl + Alt + M**, turn Keyboard Backup off if needed and exit SteamVR. If the helper has stopped responding, exit SteamVR before further testing.
-
-## Installation boundaries
-
-Run only a trusted package in a standard Windows account. v1.0.0 is unsigned. Compare its SHA-256 with a trusted copy of the manifest. A checksum alone cannot prove who published a file. The installer reads the current user's SteamVR paths and relies on the local SteamVR registration tool. Review [privacy](PRIVACY.md) and [the release checklist](RELEASE.md) before testing.
+**Need your mouse back?** Press **Ctrl + Alt + M**. If the problem continues, exit SteamVR.
