@@ -28,6 +28,7 @@
 
 #include "SharedMemory.h"
 #include "DepthWheel.h"
+#include "ClickHold.h"
 extern "C" IMAGE_DOS_HEADER __ImageBase;
 namespace {
     // The per-user installer only registers the driver. Start its sibling helper
@@ -51,7 +52,6 @@ namespace {
 namespace {
     using namespace driver_shim;
 
-    static constexpr std::chrono::milliseconds k_MinimumClickDuration{50};
 
     // The HmdShimDriver driver wraps another ITrackedDeviceServerDriver instance with the intent to override
     // properties and behaviors.
@@ -168,7 +168,10 @@ namespace {
             DriverLog("Hello from HmdShimDriver::UpdateThread");
             SetThreadDescription(GetCurrentThread(), L"HmdShimDriver_UpdateThread");
 
-            DepthWheel wheel; float lastY=0.f; unsigned lastPress = 0; while (true) {
+            ClickHold click;
+            DepthWheel wheel;
+            float lastY=0.f;
+            while (true) {
                 // Wait for the next time to update.
                 {
                     TraceLocalActivity(sleep);
@@ -188,9 +191,6 @@ namespace {
                 const auto down=[](int vk){ return (GetAsyncKeyState(vk)&0x8000)!=0; };
                 const bool keyDown = key<0 ? false : key==0 ? (down(VK_LWIN)||down(VK_RWIN)) :
                     (down(key) && !(key==VK_LCONTROL && down(VK_RMENU)));
-                const bool keyboardPress = keyDown && !m_keyDown;
-                m_keyDown=keyDown;
-                // Hold the button for a minimum time to make sure SteamVR sees it.
                 const auto now = std::chrono::steady_clock::now();
                 const unsigned state = m_sharedMemory ? static_cast<unsigned>(InterlockedCompareExchange(&m_sharedMemory->mouseState,0,0)) : 0;
                 const bool fresh = m_sharedMemory && (GetTickCount() - static_cast<DWORD>(m_sharedMemory->mouseHeartbeat)) < 2200;
@@ -206,15 +206,9 @@ namespace {
                         lastY=y;
                     }
                 }
-                const bool mousePress = fresh && (state >> 1) != lastPress;
-                lastPress = state >> 1;
-                if (mousePress || keyboardPress || (mouseHeld && !m_inClickEvent)) {
-                    if (!m_inClickEvent) vr::VRDriverInput()->UpdateBooleanComponent(m_clickComponent, true, 0);
-                    m_inClickEvent = true;
-                    m_clickReleaseTime = now + k_MinimumClickDuration;
-                } else if (m_inClickEvent && !mouseHeld && now >= m_clickReleaseTime) {
-                    vr::VRDriverInput()->UpdateBooleanComponent(m_clickComponent, false, 0);
-                    m_inClickEvent = false;
+                const auto edge = click.step(now, state, fresh, keyDown);
+                if (edge != ClickHold::Edge::none) {
+                    vr::VRDriverInput()->UpdateBooleanComponent(m_clickComponent, edge == ClickHold::Edge::press, 0);
                 }
             }
 
@@ -233,9 +227,6 @@ namespace {
         std::thread m_updateThread;
         std::atomic<int> m_speed{0};
         std::atomic<int> m_keyboardKey{-1};
-        bool m_keyDown=false;
-        bool m_inClickEvent = false;
-        std::chrono::steady_clock::time_point m_clickReleaseTime = {};
     };
 } // namespace
 

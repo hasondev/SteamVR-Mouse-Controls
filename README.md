@@ -53,7 +53,7 @@ The driver listens for standard Windows inputs without a manufacturer or model l
 | Wheel rotation | Vertical scroll | Adjust distance while holding the VR button |
 
 - **No side buttons?** Choose Middle or use Keyboard Backup. A two-button mouse can use Left or Right, but that button will be reserved for VR. A physical scroll wheel or equivalent wheel input is needed for distance.
-- **Extra or programmable buttons?** In the mouse utility, map one to Back or Forward using a hardware profile if possible. Test it in SteamVR. If that fails, map it to an unused supported key such as F13 and select the same key under Keyboard Backup. This fallback provides a click. Use a standard mouse button for hold, drag and wheel distance.
+- **Extra or programmable buttons?** In the mouse utility, map one to Back or Forward using a hardware profile if possible. Test it in SteamVR. If that fails, map it to an unused supported key such as F13 and select the same key under Keyboard Backup. The beta 5 download supports keyboard taps. The unreleased source also supports dragging if the device holds the key down until release. Use the assigned mouse button for wheel distance.
 - **Reversed buttons?** Choose the input the device sends. The diagram shows a common physical arrangement. Some drivers swap these positions or translate buttons to gestures.
 - **No event detected?** Check the active profile and test outside SteamVR. This helper intentionally ignores software-injected mouse clicks. Some macros, raw-input apps, touchpads and Bluetooth profiles behave differently. Browser events alone cannot guarantee headset behavior.
 
