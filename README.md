@@ -1,19 +1,31 @@
 # VR Mouse Controls
 
-Use a mouse to operate the SteamVR dashboard while wearing a headset. Look at a control and click. Hold the button to drag a floating window, then scroll while holding to bring it closer or move it away.
+I built this for my Bigscreen Beyond 2 because reaching for a VR controller is a hassle once I’m settled into my sim racing rig. My mouse is already beside the wheel, so why not control the SteamVR dashboard with just my head and mouse?
 
-**0.4.0-beta.4 · Pre-release · Windows x64 · Unsigned**  
+## How to use it
+
+1. **Look and click.** Aim at a SteamVR dashboard control with your head. Tap the rear thumb button (Mouse 4) or whichever mouse button you assigned for VR clicks.
+2. **Hold and drag.** Look at a floating window’s grab handle. Hold that same button and move your head to reposition the window.
+3. **Scroll to adjust distance.** Keep holding the button and turn the scroll wheel to bring the window closer or push it farther away. Release the button to leave it in place.
+
+## What you’ll see
+
+**In the headset** · Open VR Mouse Controls in the SteamVR dashboard. Choose your click button, adjust scroll sensitivity or change Keyboard Backup. This preview uses the dashboard renderer with sample settings.
+
+![VR dashboard with Rear selected, 100% sensitivity and Right Ctrl backup](dashboard.png)
+
+**On your monitor** · Open SteamVR Settings → VR Mouse Controls. These previews show the same settings with desktop blocking off (default) and on. The Windows left-click selector appears only when blocking is on.
+
+![SteamVR desktop settings preview with blocking off and on](desktop.png)
+
+**0.4.0-beta.5 · Pre-release · Windows x64 · Unsigned**  
 [Quick start](INSTALL.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Performance](PERFORMANCE.md) · [Changes](CHANGELOG.md) · [Dashboard tour](demo.gif)
 
-This project started on a sim racing rig with a Bigscreen Beyond 2. With both hands near the wheel, reaching for a VR controller just to reposition a window was inconvenient. The default mapping uses the rear thumb button and scroll wheel.
 
-**Private beta** · The release is staged for testing. The archives are in the GitHub release draft. The full source tree, tests and dependency notices are in the source ZIP.
+**For testers** extract VR-Mouse-Controls-0.4.0-beta.5-windows-x64.zip and read START-HERE.md before running VRMouseControls-Setup.exe. Use a separate test PC if you already have a development installation. The packaged driver still needs clean-machine validation.
 
-**For testers** extract VR-Mouse-Controls-0.4.0-beta.4-windows-x64.zip and read START-HERE.md before running VRMouseControls-Setup.exe. Use a separate test PC if you already have a development installation. The packaged driver still needs clean-machine validation.
+**For developers** The complete build tree is in the source archive. To explore the project, extract VR-Mouse-Controls-0.4.0-beta.5-source.zip. Preview.html works offline and does not install anything.
 
-**For developers** extract VR-Mouse-Controls-0.4.0-beta.4-source.zip. Preview.html works offline and does not install anything.
-
-![VR Mouse Controls showing the VR clicks tab and sensitivity setting](dashboard.png)
 
 ## Try the preview
 
@@ -62,13 +74,15 @@ Setup checks for a conflicting external VR Mouse or KeyboardNav driver. Use its 
 
 ## Removal and privacy
 
-Exit SteamVR and run the same native setup again to repair or remove this installation. Saved SteamVR preferences remain. The helper uses a Windows mouse hook and the driver checks the selected key. Input and settings stay local. The helper logs status changes to bin\\win64\\VRMouse.log. Review logs and remove personal paths before sharing. Do not post private SteamVR configuration files.
+Exit SteamVR. In Windows Settings → Apps → Installed apps, find **VR Mouse Controls**, choose **Uninstall** and confirm. You can discard the downloaded installer after installation. SteamVR preferences stay saved. To repair or update, run setup again and select **Repair / update**. The helper uses a Windows mouse hook and the driver checks the selected key. Input and settings stay local. The helper logs status changes to bin\\win64\\VRMouse.log. Review logs and remove personal paths before sharing. Do not post private SteamVR configuration files.
 
 ## Developers
 
 See [BUILD.md](BUILD.md), [CONTRIBUTING.md](CONTRIBUTING.md) and the [release checklist](RELEASE.md). The mockup is editable in Preview.html. Tests use simulated registration. An end-to-end clean-install test remains outstanding.
 
 Derived from Matthieu Bucchianeri's [SteamVR Dashboard KeyboardNav 0.4](https://github.com/mbucchia/SteamVR-Dashboard-KeyboardNav/tree/0.4). No separate KeyboardNav installation is required. See the [MIT license](LICENSE) and third-party notices in the source ZIP for OpenVR, Microsoft Detours and WIL. SteamVR and headset names belong to their respective owners.
+
+
 
 
 

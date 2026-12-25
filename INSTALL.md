@@ -1,4 +1,4 @@
-# Start here — VR Mouse Controls 0.4.0-beta.4
+# Start here — VR Mouse Controls 0.4.0-beta.5
 
 This unsigned Windows x64 beta registers a SteamVR driver for the current user. Only run builds you trust. Use a test machine first. To explore without installing, open Preview.html from the source ZIP.
 
@@ -22,4 +22,6 @@ Both side buttons are reserved when mapping is active. If you choose a primary m
 
 ## Repair or remove
 
-Exit SteamVR. Run the same setup and select Repair / update or Remove. The installer keeps SteamVR preferences. Return to your previous version using its original installer if needed. See TROUBLESHOOTING.md for recovery steps.
+Exit SteamVR. In Windows Settings → Apps → Installed apps, find **VR Mouse Controls**, choose **Uninstall** and confirm. You can discard the downloaded installer after installation. SteamVR preferences stay saved. To repair or update, run setup again and select **Repair / update**.
+
+
