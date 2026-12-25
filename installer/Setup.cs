@@ -220,6 +220,46 @@ namespace VRMouseSetup {
         File.Copy(Assembly.GetExecutingAssembly().Location,temp);
         return temp;
     }
+    // The running worker is locked. Give Windows PowerShell only this launch's
+    // exact path and PID, never a wildcard or user-supplied command text.
+    internal static Process CleanupAfterExit(string file,int pid){
+        Guid id;
+        const string prefix="VRMouse-Remove-";
+        var name=Path.GetFileNameWithoutExtension(file);
+        if(pid<=0 || !name.StartsWith(prefix,StringComparison.Ordinal) ||
+           !Guid.TryParseExact(name.Substring(prefix.Length),"N",out id) ||
+           !String.Equals(file,Path.Combine(Path.GetTempPath(),prefix+id.ToString("N")+".exe"),StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Unexpected removal worker.");
+        const string script=
+          "$ErrorActionPreference='Stop'; "+
+          "$worker=Get-Process -Id ([int]$env:VRM_WORKER_PID) -ErrorAction SilentlyContinue; "+
+          "if($worker -and $worker.Path -eq $env:VRM_WORKER_PATH){$worker.WaitForExit()}; "+
+          "for($i=0;$i -lt 40;$i++){try{"+
+          "if(!(Test-Path -LiteralPath $env:VRM_WORKER_PATH)){exit 0}; "+
+          "Remove-Item -LiteralPath $env:VRM_WORKER_PATH -ErrorAction Stop; exit 0"+
+          "}catch{Start-Sleep -Milliseconds 250}}; exit 1";
+        var ps=Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe");
+        var pi=new ProcessStartInfo(ps,"-NoLogo -NoProfile -NonInteractive -Command \""+script+"\""){
+            UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Environment.SystemDirectory
+        };
+        pi.EnvironmentVariables["VRM_WORKER_PATH"]=file;
+        pi.EnvironmentVariables["VRM_WORKER_PID"]=pid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return Process.Start(pi);
+    }
+    static void StartRemoval(){
+        string temp=StageRemoval();
+        Process worker=null;
+        try{
+            using(var self=Process.GetCurrentProcess())
+                worker=Process.Start(new ProcessStartInfo(temp,"/confirm-remove "+self.Id){
+                    UseShellExecute=false,WorkingDirectory=Path.GetTempPath()
+                });
+            using(CleanupAfterExit(temp,worker.Id)){}
+        }finally{
+            if(worker==null)File.Delete(temp);
+            else worker.Dispose();
+        }
+    }
     [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
         var engine=new Installer(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
@@ -227,9 +267,7 @@ namespace VRMouseSetup {
             try{
                 engine.CheckClosed();
                 if(!engine.Installed)throw new IOException("Steam VR Mouse Controls is not installed for this account.");
-                string temp=StageRemoval();
-                using(var self=Process.GetCurrentProcess())
-                using(Process.Start(new ProcessStartInfo(temp,"/confirm-remove "+self.Id){UseShellExecute=false,WorkingDirectory=Path.GetTempPath()})){}
+                StartRemoval();
             }catch(Exception ex){MessageBox.Show(ex.Message,"Steam VR Mouse Controls");}
             return;
         }

@@ -26,7 +26,7 @@ Both side buttons are reserved when mapping is active. If you choose a primary m
 
 ## Repair or remove
 
-Exit SteamVR. In Windows Settings → Apps → Installed apps, find **Steam VR Mouse Controls**, choose **Uninstall** and confirm. If the entry is missing, exit SteamVR, reopen the verified setup and choose **Remove**. Keep the setup file until you have confirmed that Windows lists the app. SteamVR preferences stay saved. To repair or update, run setup again and select **Repair / update**.
+Exit SteamVR. In Windows Settings → Apps → Installed apps, find **Steam VR Mouse Controls**, choose **Uninstall** and confirm. If the entry is missing, exit SteamVR, reopen the verified setup and choose **Remove**. Keep the setup file until you have confirmed that Windows lists the app. SteamVR preferences stay saved. Close the confirmation window to let Windows PowerShell clean up the temporary uninstaller. If your PC blocks PowerShell, use **Remove** from the extracted installer instead. To repair or update, run setup again and select **Repair / update**.
 
 ## Optional setup launcher
 

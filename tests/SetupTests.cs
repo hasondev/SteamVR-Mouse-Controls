@@ -73,7 +73,20 @@ class SetupTests {
     s.Run(false);s.Listed(true);
     string worker=Window.StageRemoval();
     Test(File.ReadAllBytes(worker).SequenceEqual(File.ReadAllBytes(s.Cached)));
-    File.Delete(worker);
+    try{Window.CleanupAfterExit(s.Cached,1);throw new Exception("accepted installed setup");}
+    catch(InvalidOperationException){}
+    var neighbor=Window.StageRemoval();
+    try{
+        using(var locked=File.Open(worker,FileMode.Open,FileAccess.Read,FileShare.Read))
+        using(var cleaner=Window.CleanupAfterExit(worker,System.Diagnostics.Process.GetCurrentProcess().Id)){
+            System.Threading.Thread.Sleep(1000);
+            Test(File.Exists(worker));
+            locked.Dispose();
+            Test(cleaner.WaitForExit(15000)&&cleaner.ExitCode==0);
+        }
+        Test(!File.Exists(worker)&&File.Exists(neighbor)&&File.Exists(s.Cached));
+        Console.WriteLine("PASS locked worker cleanup, sibling preservation and path guard");
+    }finally{File.Delete(neighbor);File.Delete(worker);}
     s.Run(true);Test(!s.Registered()&&!Directory.Exists(s.Target)&&s.Read().external_drivers.Length==1);
     s.Listed(false);
     s.Run(false);File.WriteAllText(Path.Combine(s.Target,"personal.txt"),"keep");
