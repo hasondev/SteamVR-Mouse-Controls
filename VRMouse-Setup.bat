@@ -13,7 +13,7 @@ if not exist "%VMC_SETUP%" (
   if /i not "%~1"=="--check" pause
   exit /b 2
 )
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; if ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($env:VMC_SETUP))).Replace('-','') -ne '6C0A88920FCCFE317115060E2E82A199BB34616F828FF13E9EC4D27F6C8C3094') { exit 3 }"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; if ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($env:VMC_SETUP))).Replace('-','') -ne 'BEFC4C9BD7366D68EDA94D2AA8C1C80506E16E4DAEC4680804F26DFFD2E52B94') { exit 3 }"
 if errorlevel 1 (
   echo Verification failed. Do not run this setup. Check the v1.0.0 download and its checksum.
   if /i not "%~1"=="--check" pause

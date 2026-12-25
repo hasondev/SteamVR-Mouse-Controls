@@ -14,9 +14,17 @@ I built this for my Bigscreen Beyond 2. Once I’m strapped into my sim racing r
 
 ![Mouse showing the rear and front thumb buttons](docs/mouse.png)
 
-**Keyboard Backup** defaults to Right Ctrl. Tap to click or hold to drag. When both inputs are held, release both to drop the window. Wheel distance still requires the mouse button.
+## Where does my mouse click go?
 
-**Desktop recovery** · Both thumb buttons are reserved while mapping is active. A selected primary button is also captured. Keep desktop blocking off until you’ve tried the controls. **Ctrl + Alt + M** restores Windows input and switches the VR mouse binding off. Select it again to resume.
+When SteamVR activates your headset, VR Mouse Controls starts automatically. Once the driver connects, your chosen button sends clicks to SteamVR. Here’s how the default rear button works.
+
+![With SteamVR closed or the VR mouse button set to Off, Mouse 4 works normally in Windows. With the driver connected and Mouse 4 selected, it controls SteamVR.](docs/mouse-routing.png)
+
+**Hiding the dashboard keeps the mapping active.** Both thumb buttons stay reserved, so pressing Back or Forward won’t navigate a browser on your monitor. If you assign a different button to VR, that button is reserved too.
+
+To use the mouse normally, exit SteamVR or set **Mouse Button for VR Clicks** to **Off**. For a quick reset, press **Ctrl + Alt + M**. This also turns off desktop blocking. Select your VR button again to resume.
+
+**Keyboard Backup** defaults to Right Ctrl. Tap to click or hold to drag. When both inputs are held, release both to drop the window. Wheel distance still requires the mouse button.
 
 ## In the headset
 
