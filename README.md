@@ -2,9 +2,9 @@
 
 I built SteamVR Mouse Controls for my Bigscreen Beyond 2 so I could use the **SteamVR dashboard with just my head and mouse**. When I’m strapped into my sim rig, my mouse is right beside the wheel. Why reach for a controller just to move a window?
 
-**52-second walkthrough** · Desktop settings first, then one continuous view from my headset.
+**41-second VR dashboard walkthrough** · See how I adjust scroll sensitivity and move a floating window in my Bigscreen Beyond 2.
 
-https://github.com/user-attachments/assets/11ce17d4-86e5-464d-a744-2c735ac25132
+https://github.com/user-attachments/assets/a8158dd6-653f-40e3-a257-77ff05b3f307
 
 **[Download for Windows x64](https://github.com/jiposada/SteamVR-Mouse-Controls/releases) · [Setup](docs/INSTALL.md) · [What’s new in v1.0.0](CHANGELOG.md)**
 
