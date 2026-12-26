@@ -1,5 +1,9 @@
 # Changelog
 
+## Repository update
+
+I changed my GitHub username to [hasondev](https://github.com/hasondev) for privacy. The v1.0.0 installer and its checksum are unchanged.
+
 ## v1.0.0
 
 - Windows uninstall now cleans up its temporary executable when you finish or cancel.
