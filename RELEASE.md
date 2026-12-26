@@ -1,11 +1,13 @@
-# v1.0.0 verification
+# v1.0.1 verification
 
-- The input tests cover taps, holds, overlapping releases, wheel routing and emergency recovery.
-- The live [dashboard retention test](docs/PERFORMANCE.md) used the updated helper and keyboard-hold driver on one PC.
-- The automated installer tests cover simulated registration, a locked temporary executable and protection of neighboring files.
-- On one existing Windows 11 account, I ran the installer before the final spelling change from Explorer, repaired the installation, then canceled and completed removal through Windows Installed apps. The temporary executable disappeared automatically both times. Removal cleared the listing, program folder and driver registration. SteamVR preferences and unrelated driver registrations stayed intact.
-- After reinstalling, Windows listed one copy. All 19 packaged files and the cached installer matched. SteamVR loaded the driver and dashboard with all six control preferences preserved.
+This patch refreshes the installer and documentation. The driver and helper source files are unchanged from v1.0.0.
 
-The renamed setup passed automated tests with the same embedded driver package. The Windows walkthrough used the earlier spelling.
+## Windows x64 checks
 
-Still to verify on a fresh Windows account or PC are setup and removal. Physical keyboard dragging, emergency recovery and dashboard smoothness in the headset also need a hands-on check with this package.
+The local build passed the input, keyboard, wheel, desktop controls, dashboard and setup tests. The offline preview also passed its controls and export tests.
+
+The upgrade test used a temporary installation with the released v1.0.0 payload and a simulated SteamVR registration. Repair replaced the cached setup, updated the Windows version entry and preserved the driver registrations. All 20 files matched the new embedded payload. The tests also covered failure rollback, conflicts, uninstall and preservation of unrelated files.
+
+## Manual checks still pending
+
+The automated tests do not operate a live headset. On a test PC, confirm that Installed Apps shows 1.0.1, SteamVR loads the driver, existing preferences survive the update, and clicking, dragging, scrolling and Ctrl + Alt + M work as expected. Check uninstall through Windows Settings on a fresh account before claiming that configuration is verified.

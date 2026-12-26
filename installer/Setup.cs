@@ -13,8 +13,8 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("SteamVR Mouse Controls Setup")]
 [assembly: AssemblyProduct("SteamVR Mouse Controls")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyInformationalVersion("1.0.1")]
 namespace VRMouseSetup {
  class Paths {
     public string[] runtime {get;set;}
@@ -47,7 +47,7 @@ namespace VRMouseSetup {
                 k.SetValue("InstallLocation",Target);
                 k.SetValue("NoModify",1);
                 k.SetValue("NoRepair",1);
-                k.SetValue("DisplayVersion","1.0.0");
+                k.SetValue("DisplayVersion","1.0.1");
             }
         }catch{
             if(oldVersion==null)hive.DeleteSubKey(Entry,false);
@@ -188,7 +188,7 @@ namespace VRMouseSetup {
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
         FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;ClientSize=new Size(544,437);
         BackColor=Color.FromArgb(8,9,11);
-        AddText("STEAMVR     /     WINDOWS x64     /     v1.0.0",26,25,10,Color.FromArgb(100,201,255),FontStyle.Bold);
+        AddText("STEAMVR     /     WINDOWS x64     /     v1.0.1",26,25,10,Color.FromArgb(100,201,255),FontStyle.Bold);
         AddText("SteamVR Mouse Controls",53,60,23,Color.White,FontStyle.Bold);
         AddText("Look to aim. Click to select. Hold and scroll to move a floating window closer or farther away.",121,62,12,Color.White);
         AddText("Exit SteamVR first. Install for this Windows account. To uninstall later, open Windows Settings > Apps > Installed apps and find SteamVR Mouse Controls.",194,64,10.5f,Color.LightSteelBlue);

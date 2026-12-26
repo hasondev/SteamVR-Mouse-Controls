@@ -10,7 +10,7 @@ class Sim : Installer {
         using(var k=Registry.CurrentUser.OpenSubKey(Entry)){
             if(expected!=(k!=null))throw new Exception("Incorrect app listing");
             if(expected&&((string)k.GetValue("DisplayName")!="SteamVR Mouse Controls"||
-                (string)k.GetValue("DisplayVersion")!="1.0.0"||
+                (string)k.GetValue("DisplayVersion")!="1.0.1"||
                 (string)k.GetValue("UninstallString")!="\""+Cached+"\" /uninstall"||
                 !File.ReadAllBytes(Cached).SequenceEqual(File.ReadAllBytes(typeof(Sim).Assembly.Location))))
                 throw new Exception("Invalid uninstall command or setup copy");
@@ -64,6 +64,14 @@ class SetupTests {
     s.Set("unrelated");
     s.Run(false);Test(s.Installed&&s.Registered());
     s.Listed(true);
+    // Simulate a registered v1.0.0 install in the disposable test account key.
+    using(var key=Registry.CurrentUser.OpenSubKey(s.Entry,true))
+        key.SetValue("DisplayVersion","1.0.0");
+    File.WriteAllText(s.Cached,"previous installer");
+    var priorDrivers=s.Read().external_drivers.OrderBy(x=>x).ToArray();
+    s.Run(false);s.Listed(true);
+    Test(s.Installed&&s.Registered()&&priorDrivers.SequenceEqual(s.Read().external_drivers.OrderBy(x=>x)));
+    Console.WriteLine("PASS simulated v1.0.0 upgrade, installer replacement and driver registration");
     Registry.CurrentUser.DeleteSubKey(s.Entry);
     File.Delete(s.Cached); // simulate a beta 4 install
     File.Delete(Path.Combine(s.Target,@"bin\win64\VRMouse.exe"));

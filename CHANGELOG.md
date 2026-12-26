@@ -1,8 +1,14 @@
 # Changelog
 
-## Repository update
+## v1.0.1
 
-I changed my GitHub username to [hasondev](https://github.com/hasondev) for privacy. The v1.0.0 installer and its checksum are unchanged.
+I changed my GitHub username to **hasondev** for privacy. This update brings the downloadable files in line with the current project page.
+
+- Removed personal payment links from the setup guide, offline preview and source files.
+- Updated project links and clarified the README section “Where do my clicks go?”
+- Updated setup and Windows Installed Apps to show 1.0.1. Mouse mapping, sensitivity, keyboard controls and driver behavior are unchanged.
+
+If v1.0.0 is working for you, updating is optional. Use **Repair / update** to refresh the installed setup and documentation.
 
 ## v1.0.0
 

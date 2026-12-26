@@ -6,13 +6,13 @@ I built SteamVR Mouse Controls for my Bigscreen Beyond 2 so I could use the **St
 
 https://github.com/user-attachments/assets/a8158dd6-653f-40e3-a257-77ff05b3f307
 
-**[Download for Windows x64](https://github.com/hasondev/SteamVR-Mouse-Controls/releases) · [Setup](docs/INSTALL.md) · [What’s new in v1.0.0](CHANGELOG.md)**
+**[Download for Windows x64](https://github.com/hasondev/SteamVR-Mouse-Controls/releases) · [Setup](docs/INSTALL.md) · [What’s new in v1.0.1](CHANGELOG.md)**
 
 With what Index controllers cost these days, I figured I’d share this with anyone else who plays seated. It’s been a huge quality-of-life improvement for me when I sim race. It’s free and open source, and I’d love to hear your feedback and tips for improvement!
 
 ## Get started
 
-1. Launch SteamVR once, then exit it. Extract the Windows ZIP and run **VRMouseControls-Setup.exe**. The installer is unsigned. [Check the download](docs/INSTALL.md) before running it.
+1. Launch SteamVR once, then exit it. Extract the Windows ZIP and run **VRMouseControls-Setup.exe**. If you have v1.0.0 installed, choose **Repair / update**. The installer is unsigned. [Check the download](docs/INSTALL.md) before running it.
 2. Start SteamVR and open **Settings → VR Mouse Controls**. The default is the rear thumb button (Mouse 4).
 3. Look at a dashboard control and tap to click. To move a floating window, hold its grab handle and turn your head. Scroll while holding the mouse button to change its distance. Release to drop it.
 
