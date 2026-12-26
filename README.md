@@ -18,7 +18,7 @@ With what Index controllers cost these days, I figured I’d share this with any
 
 ![Mouse showing the rear and front thumb buttons](docs/mouse.png)
 
-## Where does my mouse click go?
+## Where do my clicks go?
 
 When SteamVR activates your headset, VR Mouse Controls starts automatically. Once the driver connects, your chosen button sends clicks to SteamVR.
 
