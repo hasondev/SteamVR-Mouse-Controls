@@ -53,6 +53,14 @@ Windows x64, .NET Framework 4.8 and SteamVR are required. The driver recognizes 
 
 [Update or remove](docs/UPGRADES.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Performance tests](docs/PERFORMANCE.md) · [Build](BUILD.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
 
-Based on Matthieu Bucchianeri’s [SteamVR Dashboard KeyboardNav 0.4](https://github.com/mbucchia/SteamVR-Dashboard-KeyboardNav/tree/0.4). No separate KeyboardNav installation is required. [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+SteamVR Mouse Controls is based on [KeyboardNav 0.4](https://github.com/mbucchia/SteamVR-Dashboard-KeyboardNav/tree/0.4). You don’t need to install KeyboardNav separately.
+
+## Special Thanks
+
+Thank you, **Matthieu Bucchianeri**, for creating [SteamVR Dashboard KeyboardNav](https://github.com/mbucchia/SteamVR-Dashboard-KeyboardNav) and sharing the source code. Being able to use the dashboard from my sim rig without reaching for a controller made a huge difference for me. Your work gave me the starting point for SteamVR Mouse Controls, my first open-source release.
+
+---
+
+[MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 Independent community project. SteamVR and headset names belong to their respective owners.
