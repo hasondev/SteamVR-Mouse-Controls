@@ -1,6 +1,6 @@
 # SteamVR Mouse Controls
 
-Control the **SteamVR dashboard without VR controllers**. Look at a control to aim, click with your mouse, and hold to drag a floating window.
+I built SteamVR Mouse Controls for my Bigscreen Beyond 2 so I could use the **SteamVR dashboard with just my head and mouse**. When I’m strapped into my sim rig, my mouse is right beside the wheel. Why reach for a controller just to move a window?
 
 **52-second walkthrough** · Desktop settings first, then one continuous view from my headset.
 
@@ -10,7 +10,7 @@ https://github.com/user-attachments/assets/11ce17d4-86e5-464d-a744-2c735ac25132
 
 **[Buy me a coffee](https://venmo.com/u/jiposada)** · Venmo @jiposada
 
-I built this for my Bigscreen Beyond 2. Once I’m strapped into my sim racing rig, my mouse is right beside the wheel. I wanted to move a dashboard window without reaching for a controller.
+With what Index controllers cost these days, I figured I’d share this with anyone else who plays seated. It’s been a huge quality-of-life improvement for me when I sim race. It’s free and open source, and I’d love to hear your feedback and tips for improvement!
 
 ## Get started
 
@@ -41,6 +41,8 @@ Choose your mouse button, adjust wheel sensitivity or change the backup key.
 ## On the monitor
 
 **Block other desktop clicks and scrolling**
+
+I leave this off. I added it for anyone who wants to dedicate their mouse to VR and keep one button for left-clicking in Windows.
 
 - **No** — Leave this off for everyday use. With a thumb button assigned to VR, you can still left-click, right-click and scroll on your PC. Hold the VR button to use the wheel in VR.
 - **Yes** — For mostly VR use, pick one other button under **Windows Left Click (Monitor)**. For example, the rear thumb button clicks in VR and the front one left-clicks on your PC. Windows ignores other clicks and scrolling.
