@@ -2,6 +2,10 @@
 
 Control the **SteamVR dashboard without VR controllers**. Look at a control to aim, click with your mouse, and hold to drag a floating window.
 
+**52-second walkthrough** · Desktop settings first, then one continuous view from my headset.
+
+https://github.com/user-attachments/assets/11ce17d4-86e5-464d-a744-2c735ac25132
+
 **[Download for Windows x64](https://github.com/jiposada/SteamVR-Mouse-Controls/releases) · [Setup](docs/INSTALL.md) · [What’s new in v1.0.0](CHANGELOG.md)**
 
 **[Buy me a coffee](https://venmo.com/u/jiposada)** · Venmo @jiposada
@@ -22,7 +26,7 @@ When SteamVR activates your headset, VR Mouse Controls starts automatically. Onc
 
 ![Windows receives clicks from the assigned mouse button when SteamVR is closed or the binding is off. When the binding is active, SteamVR receives those clicks.](docs/mouse-routing.png)
 
-**Hiding the dashboard keeps the mapping active.** Both thumb buttons stay reserved, so pressing Back or Forward won’t navigate a browser on your monitor. If you assign a different button to VR, that button is reserved too.
+**Hiding the dashboard keeps VR clicks active.** The assigned button still goes to SteamVR, and the side buttons won’t go Back or Forward in your browser.
 
 To use the mouse normally, exit SteamVR or set **Mouse Button for VR Clicks** to **Off**. For a quick reset, press **Ctrl + Alt + M**. This also turns off desktop blocking. Select your VR button again to resume.
 
@@ -36,7 +40,10 @@ Choose your mouse button, adjust wheel sensitivity or change the backup key.
 
 ## On the monitor
 
-Turn on desktop blocking to choose which button still left-clicks in Windows.
+**Block other desktop clicks and scrolling**
+
+- **No** — Leave this off for everyday use. With a thumb button assigned to VR, you can still left-click, right-click and scroll on your PC. Hold the VR button to use the wheel in VR.
+- **Yes** — For mostly VR use, pick one other button under **Windows Left Click (Monitor)**. For example, the rear thumb button clicks in VR and the front one left-clicks on your PC. Windows ignores other clicks and scrolling.
 
 ![SteamVR desktop settings with desktop blocking off and on](docs/desktop.png)
 
