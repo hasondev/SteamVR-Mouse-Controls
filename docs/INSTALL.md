@@ -1,20 +1,20 @@
-# Start here — SteamVR Mouse Controls 1.0.0
+# Start here — SteamVR Mouse Controls 1.0.1
 
 This unsigned Windows x64 build registers a SteamVR driver for the current user. Only run builds you trust. Use a test machine first. To explore without installing, open Preview.html from the source ZIP.
 
 ## Install
 
 1. Confirm .NET Framework 4.8 and SteamVR are installed. Launch SteamVR once, then exit it. Close any old VR Mouse helper.
-2. If you used the packaged beta, choose **Repair / update** in the new setup. A separate development driver or KeyboardNav registration can conflict. Use its original uninstaller before changing installations.
+2. If you already installed v1.0.0 or the packaged beta, use **Repair / update**. You can keep your existing settings. A separate development driver or KeyboardNav registration can conflict. Use its original uninstaller before changing installations.
 3. Extract the whole ZIP. Compare the setup file with the supplied checksums. In PowerShell, run the following from the extracted folder.
 
        Get-FileHash .\VRMouseControls-Setup.exe -Algorithm SHA256
 
    To check the ZIP as well, run this in the folder containing the download.
 
-       Get-FileHash .\SteamVR-Mouse-Controls-1.0.0-windows-x64.zip -Algorithm SHA256
+       Get-FileHash .\SteamVR-Mouse-Controls-1.0.1-windows-x64.zip -Algorithm SHA256
 
-4. Run VRMouseControls-Setup.exe and choose Install. The per-user target is %LOCALAPPDATA%\Programs\VRMouse. The driver starts the helper on headset activation. It does not require Windows sign-in startup.
+4. Run **VRMouseControls-Setup.exe**. Choose **Install** for a new installation or **Repair / update** for an existing one. The per-user target is %LOCALAPPDATA%\Programs\VRMouse. The driver starts the helper on headset activation. It does not require Windows sign-in startup.
 5. Start SteamVR. On the monitor open Settings → VR Mouse Controls. Start with Rear (Mouse 4), sensitivity 100%, blocking No and Keyboard Backup Right Ctrl. Existing preferences can override defaults.
 6. In the headset, look at a button and click. Hold the assigned button on a floating window handle to drag. Scroll while holding to change distance.
 
@@ -30,7 +30,7 @@ Exit SteamVR. In Windows Settings → Apps → Installed apps, find **SteamVR Mo
 
 ## Optional setup launcher
 
-The **v1.0.0 Windows ZIP** includes the optional VRMouse-Setup.bat next to VRMouseControls-Setup.exe. You can still run setup directly.
+The **v1.0.1 Windows ZIP** includes the optional VRMouse-Setup.bat next to VRMouseControls-Setup.exe. You can still run setup directly.
 
 Double-click the batch file to check the setup SHA-256 and open the usual Install, Repair / update or Remove window. You choose the action. Exit SteamVR before changing the installation. The check only confirms a match with the expected file. The installer is unsigned.
 

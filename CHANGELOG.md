@@ -1,8 +1,9 @@
 # Changelog
 
-## Repository update
+## v1.0.1
 
-I changed my GitHub username to [hasondev](https://github.com/hasondev) for privacy. The v1.0.0 installer and its checksum are unchanged.
+- Updated project links for the move to **hasondev** and removed personal payment links from setup and documentation.
+- Verified the update from v1.0.0 in the headset. Mouse, keyboard and driver behavior are unchanged.
 
 ## v1.0.0
 
