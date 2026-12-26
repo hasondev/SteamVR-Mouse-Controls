@@ -128,7 +128,7 @@ for(let raw of markdown.split(/\r?\n/)){
  const s=raw.trim();if(!s)continue;
  const img=s.match(/^!\[(.*?)\]\(docs\/([\w-]+)\.png\)/);
  if(img){const pic=new Image();pic.src=images[img[2]];pic.alt=img[1];$("doc").append(pic);continue;}
- const inline=z=>esc(z).replace("[Buy me a coffee](https://venmo.com/u/jiposada)","<a href=\"https://venmo.com/u/jiposada\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:inherit\">Buy me a coffee</a>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\([^)]+\)/g,"<strong>$1</strong>");
+ const inline=z=>esc(z).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\([^)]+\)/g,"<strong>$1</strong>");
  if(s.startsWith("|")){
  if(s.includes("---"))continue;
  let cell=table?"td":"th";if(!table){table=document.createElement("table");$("doc").append(table)}

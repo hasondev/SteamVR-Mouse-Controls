@@ -8,8 +8,6 @@ https://github.com/user-attachments/assets/a8158dd6-653f-40e3-a257-77ff05b3f307
 
 **[Download for Windows x64](https://github.com/hasondev/SteamVR-Mouse-Controls/releases) · [Setup](docs/INSTALL.md) · [What’s new in v1.0.0](CHANGELOG.md)**
 
-**[Buy me a coffee](https://venmo.com/u/jiposada)**
-
 With what Index controllers cost these days, I figured I’d share this with anyone else who plays seated. It’s been a huge quality-of-life improvement for me when I sim race. It’s free and open source, and I’d love to hear your feedback and tips for improvement!
 
 ## Get started
