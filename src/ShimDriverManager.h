@@ -22,6 +22,7 @@
 
 #pragma once
 #include <intrin.h>
+#include <memory>
 #include <openvr_driver.h>
 
 #pragma intrinsic(_ReturnAddress)
@@ -35,7 +36,8 @@ namespace driver_shim {
         virtual void UpdateSettings() = 0;
     };
 
-    IHmdShimDriver* CreateHmdShimDriver(vr::ITrackedDeviceServerDriver* shimmedDriver);
-    IHmdShimDriver* GetHmdShimDriver();
+    std::shared_ptr<IHmdShimDriver> CreateHmdShimDriver(vr::ITrackedDeviceServerDriver* shimmedDriver);
+    std::shared_ptr<IHmdShimDriver> GetHmdShimDriver();
+    bool RemoveShimDriverHook();
 
 } // namespace driver_shim

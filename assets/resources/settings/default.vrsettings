@@ -4,6 +4,10 @@
     "keyboard_enabled": true,
     "keyboard_click_key": 163,
     "vrmouse_button": 1,
+    "dashboard_button": 2,
+    "hide_dashboard_icon": false,
+    "dashboard_keyboard_enabled": true,
+    "dashboard_keyboard_key": 36,
     "scroll_sensitivity": 100.0,
     "exclusive_mouse": false,
     "desktop_left_button": 4

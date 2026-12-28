@@ -109,23 +109,24 @@ namespace {
             return status;
         }
 
+        void StopWorker() noexcept {
+            m_active=false;
+            if(m_updateThread.joinable()) m_updateThread.join();
+            if(m_sharedMemory) {
+                m_sharedMemory->mouseProtocol=0;
+                UnmapViewOfFile(m_sharedMemory);
+                m_sharedMemory=nullptr;
+            }
+            m_sharedFileHandle.reset();
+            m_deviceIndex=vr::k_unTrackedDeviceIndexInvalid;
+        }
+        ~HmdShimDriver() { StopWorker(); }
+
         void Deactivate() override {
             TraceLocalActivity(local);
             TraceLoggingWriteStart(local, "HmdShimDriver_Deactivate", TLArg(m_deviceIndex, "ObjectId"));
 
-            if (m_active.exchange(false) && m_updateThread.joinable()) {
-                m_updateThread.join();
-            }
-
-            if (m_sharedMemory) {
-                m_sharedMemory->mouseProtocol=0; UnmapViewOfFile(m_sharedMemory);
-                m_sharedMemory = nullptr;
-            }
-            if (m_sharedFileHandle) {
-                m_sharedFileHandle.reset();
-            }
-
-            m_deviceIndex = vr::k_unTrackedDeviceIndexInvalid;
+            StopWorker();
 
             m_shimmedDevice->Deactivate();
 
@@ -231,8 +232,8 @@ namespace {
 } // namespace
 
 namespace driver_shim {
-    IHmdShimDriver* CreateHmdShimDriver(vr::ITrackedDeviceServerDriver* shimmedDriver) {
-        return new HmdShimDriver(shimmedDriver);
+    std::shared_ptr<IHmdShimDriver> CreateHmdShimDriver(vr::ITrackedDeviceServerDriver* shimmedDriver) {
+        return std::make_shared<HmdShimDriver>(shimmedDriver);
     }
 
 } // namespace driver_shim
