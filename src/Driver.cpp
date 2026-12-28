@@ -29,16 +29,14 @@
 namespace {
     using namespace driver_shim;
 
-    std::unique_ptr<vr::IServerTrackedDeviceProvider> thisDriver;
+
 
     struct Driver : public vr::IServerTrackedDeviceProvider {
       public:
         Driver() {
         }
 
-        virtual ~Driver() {
-            Cleanup();
-        };
+        // Cleanup is called by SteamVR, before DLL unloading.
 
         vr::EVRInitError Init(vr::IVRDriverContext* pDriverContext) override {
             TraceLocalActivity(local);
@@ -59,6 +57,10 @@ namespace {
         }
 
         void Cleanup() override {
+            if (m_isLoaded) {
+                if (RemoveShimDriverHook()) m_isLoaded=false;
+                else DriverLog("Could not detach HMD registration hook");
+            }
             VR_CLEANUP_SERVER_DRIVER_CONTEXT();
         }
 
@@ -67,13 +69,11 @@ namespace {
         }
 
         void RunFrame() override {
-            IHmdShimDriver* const hmdShimDriver = GetHmdShimDriver();
-
             vr::VREvent_t event;
             while (vr::VRServerDriverHost()->PollNextEvent(&event, sizeof(event))) {
                 switch (event.eventType) {
                 case vr::VREvent_AnyDriverSettingsChanged:
-                    if (hmdShimDriver) {
+                    if (auto hmdShimDriver = GetHmdShimDriver()) {
                         hmdShimDriver->UpdateSettings();
                     }
                     break;

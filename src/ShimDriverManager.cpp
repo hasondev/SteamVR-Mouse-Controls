@@ -21,6 +21,7 @@
 // SOFTWARE.
 
 #include "pch.h"
+#include "DeviceOwners.h"
 
 #include "ShimDriverManager.h"
 #include "DetourUtils.h"
@@ -29,7 +30,7 @@
 namespace {
     using namespace driver_shim;
 
-    IHmdShimDriver* g_hmdShimDriver = nullptr;
+    DeviceOwners<IHmdShimDriver, vr::k_unMaxTrackedDeviceCount> devices;
 
     DEFINE_DETOUR_FUNCTION(bool,
                            IVRServerDriverHost_TrackedDeviceAdded,
@@ -43,20 +44,12 @@ namespace {
                                TLArg(pchDeviceSerialNumber, "DeviceSerialNumber"),
                                TLArg((int)eDeviceClass, "DeviceClass"));
 
-        vr::ITrackedDeviceServerDriver* shimmedDriver = pDriver;
-
-        // Only shim the desired device class and if they are registered by the target driver.
-        if (IsTargetDriver(_ReturnAddress())) {
-            TraceLoggingWriteTagged(local, "IVRServerDriverHost_TrackedDeviceAdded", TLArg(true, "IsTargetDriver"));
-            if (eDeviceClass == vr::TrackedDeviceClass_HMD) {
-                DriverLog("Shimming new TrackedDeviceClass_HMD with HmdShimDriver");
-                g_hmdShimDriver = CreateHmdShimDriver(pDriver);
-                shimmedDriver = g_hmdShimDriver;
-            }
-        }
-
-        const auto status = original_IVRServerDriverHost_TrackedDeviceAdded(
-            driverHost, pchDeviceSerialNumber, eDeviceClass, shimmedDriver);
+        auto submit = [&](vr::ITrackedDeviceServerDriver* device) {
+            return original_IVRServerDriverHost_TrackedDeviceAdded(
+                driverHost, pchDeviceSerialNumber, eDeviceClass, device);
+        };
+        const bool wrap = eDeviceClass == vr::TrackedDeviceClass_HMD && IsTargetDriver(_ReturnAddress());
+        const bool status = wrap ? devices.add(CreateHmdShimDriver(pDriver), submit) : submit(pDriver);
 
         TraceLoggingWriteStop(local, "IVRServerDriverHost_TrackedDeviceAdded", TLArg(status, "Status"));
 
@@ -98,8 +91,24 @@ namespace driver_shim {
 #endif
     }
 
-    IHmdShimDriver* GetHmdShimDriver() {
-        return g_hmdShimDriver;
+    bool RemoveShimDriverHook() {
+        auto& original=original_IVRServerDriverHost_TrackedDeviceAdded;
+        if(original) {
+            if(DetourTransactionBegin()!=NO_ERROR) return false;
+            if(DetourUpdateThread(GetCurrentThread())!=NO_ERROR ||
+               DetourDetach((PVOID*)&original, hooked_IVRServerDriverHost_TrackedDeviceAdded)!=NO_ERROR) {
+                DetourTransactionAbort();
+                return false;
+            }
+            if(DetourTransactionCommit()!=NO_ERROR) return false;
+            original=nullptr;
+        }
+        devices.clear();
+        return true;
+    }
+
+    std::shared_ptr<IHmdShimDriver> GetHmdShimDriver() {
+        return devices.current();
     }
 
 } // namespace driver_shim

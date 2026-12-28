@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.2
+
+- Setup follows the Windows app theme. Repair restores the current version. Reinstall keeps preferences. Clean install resets them after confirmation. Uninstall preserves preferences unless you choose to remove them.
+- Toggle the SteamVR dashboard with Forward (Mouse 5) or Home. A hold sends one toggle and does not trigger Quick Recenter.
+- Configure the dashboard and VR click keyboard backups separately in VR and on the desktop. Right Ctrl remains the default for VR clicks.
+- Use Block All with either mouse action or both. The Desktop clicks page shows both assignments and keeps one Windows left-click button available.
+- Hide or restore the dashboard icon live from SteamVR desktop settings. The icon is visible by default.
+- Group desktop settings under Mouse Settings, Keyboard Settings and Dashboard Appearance.
+- Limit pending Windows mouse events, release rejected headset registrations and reduce temporary allocations when the panel is unchanged.
+
+[Source changes](docs/SOURCE-CHANGES.md) · [Verification](RELEASE.md)
+
 ## v1.0.1
 
 - Updated project links for the move to **hasondev** and removed personal payment links from setup and documentation.

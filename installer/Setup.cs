@@ -13,10 +13,13 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("SteamVR Mouse Controls Setup")]
 [assembly: AssemblyProduct("SteamVR Mouse Controls")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyInformationalVersion("1.0.1")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyInformationalVersion("1.0.2")]
 namespace VRMouseSetup {
+ internal enum SetupState { Fresh, Previous, Current, Saved }
+ internal enum SetupAction { Install, Repair, Reinstall, Clean, Uninstall }
  class Paths {
+    public string[] config {get;set;}
     public string[] runtime {get;set;}
     public string[] external_drivers {get;set;}
  }
@@ -47,7 +50,7 @@ namespace VRMouseSetup {
                 k.SetValue("InstallLocation",Target);
                 k.SetValue("NoModify",1);
                 k.SetValue("NoRepair",1);
-                k.SetValue("DisplayVersion","1.0.1");
+                k.SetValue("DisplayVersion","1.0.2");
             }
         }catch{
             if(oldVersion==null)hive.DeleteSubKey(Entry,false);
@@ -64,6 +67,36 @@ namespace VRMouseSetup {
     internal bool Installed {
         get {string m=Path.Combine(Target,Marker);return File.Exists(m)&&File.ReadAllText(m)==Stamp;}
     }
+    internal SetupState Detect(out string version){
+        version=null;
+        bool present=Directory.Exists(Target);
+        if(File.Exists(Target)||(present&&((File.GetAttributes(Target)&FileAttributes.ReparsePoint)!=0||!Installed)))
+            throw new IOException("Setup cannot verify the existing VR Mouse Controls folder.");
+        string recorded=null;
+        using(var key=Registry.CurrentUser.OpenSubKey(Entry)){
+            if(key!=null){
+                if(!String.Equals(key.GetValue("UninstallString") as string,Command,StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("Another app owns the Windows uninstall entry.");
+                recorded=key.GetValue("DisplayVersion") as string;
+            }
+        }
+        if(!present)
+            return Preferences.HasSaved(Read().config)?SetupState.Saved:SetupState.Fresh;
+        // The owned Windows listing is authoritative. Older installations may
+        // only have a cached setup. Read its metadata without executing it.
+        if(String.IsNullOrWhiteSpace(recorded)&&File.Exists(Cached)){
+            var info=FileVersionInfo.GetVersionInfo(Cached);
+            if(info.ProductName=="SteamVR Mouse Controls")recorded=info.ProductVersion;
+        }
+        if(String.IsNullOrWhiteSpace(recorded))return SetupState.Previous;
+        Version parsed;
+        if(!Version.TryParse(recorded,out parsed)||parsed.Build<0)
+            throw new IOException("Setup cannot verify the installed version.");
+        version=parsed.ToString(3);
+        if(parsed>typeof(Installer).Assembly.GetName().Version)
+            throw new IOException("A newer version is installed. Use its installer to make changes.");
+        return version=="1.0.2"?SetupState.Current:SetupState.Previous;
+    }
     internal Paths Read(){
         if(!File.Exists(registry))throw new IOException("Install SteamVR and run it once, then exit it before continuing.");
         var p=json.Deserialize<Paths>(File.ReadAllText(registry));
@@ -74,9 +107,10 @@ namespace VRMouseSetup {
     static bool Same(string a,string b){return String.Equals(Path.GetFullPath(a).TrimEnd('\\'),Path.GetFullPath(b).TrimEnd('\\'),StringComparison.OrdinalIgnoreCase);}
     internal virtual void CheckClosed(){
         foreach(string n in new[]{"vrserver","vrmonitor","vrstartup","VRMouse"}){
-            foreach(var proc in Process.GetProcessesByName(n))using(proc){
+            var group=Process.GetProcessesByName(n);
+            try{foreach(var proc in group){
                 if(!proc.HasExited)throw new IOException("Exit SteamVR and VR Mouse, then try again. Setup will not close your apps.");
-            }
+            }}finally{foreach(var proc in group)proc.Dispose();}
         }
     }
     internal virtual void Register(string tool,bool add){
@@ -130,7 +164,28 @@ namespace VRMouseSetup {
             if(!Directory.EnumerateFileSystemEntries(folder).Any())Directory.Delete(folder);
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
-    internal string Run(bool remove){
+    internal string Perform(SetupAction action,bool removePreferences=false){
+        string version;
+        var state=Detect(out version);
+        bool installed=state==SetupState.Previous||state==SetupState.Current;
+        // A stale fresh-install screen must never silently reset newly saved settings.
+        bool valid=
+            (action==SetupAction.Install&&
+                ((state==SetupState.Fresh&&!removePreferences)||(state==SetupState.Saved&&removePreferences)))||
+            (action==SetupAction.Repair&&state==SetupState.Current&&!removePreferences)||
+            (action==SetupAction.Reinstall&&state!=SetupState.Fresh&&!removePreferences)||
+            (action==SetupAction.Clean&&installed&&!removePreferences)||
+            (action==SetupAction.Uninstall&&installed);
+        if(!valid)throw new IOException("This action is unavailable for the current installation. Reopen setup and check the available options.");
+        return Execute(action,removePreferences);
+    }
+    // Compatibility entry points used by the isolated upgrade tests.
+    internal string Run(bool remove){return Execute(remove?SetupAction.Uninstall:SetupAction.Install,false);}
+    internal string RunClean(){return Execute(SetupAction.Clean,false);}
+    string Execute(SetupAction action,bool removePreferences){
+        bool remove=action==SetupAction.Uninstall;
+        bool clean=action==SetupAction.Clean||removePreferences;
+        bool refresh=action==SetupAction.Reinstall||action==SetupAction.Clean;
         CheckClosed();
         var p=Read();
         var tool=Path.Combine(p.runtime[0],"bin","win64","vrpathreg.exe");
@@ -146,6 +201,7 @@ namespace VRMouseSetup {
             if(driver!=null&&new[]{"keyboard_nav","vrmouse"}.Contains(driver.name,StringComparer.OrdinalIgnoreCase))
                 throw new IOException("Another headset navigation driver is registered at "+d+". Remove its registration with its own uninstaller first. No files were changed.");
         }
+        using(var preferences=clean?Preferences.Prepare(p.config):null){
         bool was=Registered();
         string backup=Target+".previous-"+Guid.NewGuid().ToString("N");
         string stage=Target+".stage-"+Guid.NewGuid().ToString("N");
@@ -153,67 +209,44 @@ namespace VRMouseSetup {
         try{
             if(!remove){Directory.CreateDirectory(stage);Extract(stage);}
             CheckClosed();
-            if(remove&&was)Register(tool,false);
+            if((remove||refresh)&&was){
+                Register(tool,false);
+                if(Registered())throw new IOException("SteamVR did not remove the previous driver registration.");
+            }
             if(Installed){Directory.Move(Target,backup);moved=true;}
-            if(!remove){Directory.Move(stage,Target);added=true;if(!was)Register(tool,true);}
+            if(!remove){Directory.Move(stage,Target);added=true;if(!was||refresh)Register(tool,true);}
             if(Registered()==remove)throw new IOException("SteamVR did not confirm the driver registration.");
+            if(preferences!=null){CheckClosed();preferences.Apply();}
             UpdateListing(remove);
         }catch(Exception original){
+            string recovery=null;
+            if(preferences!=null){
+                try{preferences.Rollback();}
+                catch(Exception problem){recovery=problem.Message;}
+            }
             try{
                 if(!was&&Registered())Register(tool,false);
                 if(added)Directory.Move(Target,stage);
                 if(moved)Directory.Move(backup,Target);
                 if(was&&!Registered())Register(tool,true);
-            }catch(Exception ex){throw new IOException(original.Message+" Rollback needs attention. Check "+Target+" and "+backup+". "+ex.Message);}
+            }catch(Exception ex){throw new IOException(original.Message+" Rollback needs attention. Check "+Target+" and "+backup+". "+ex.Message+" "+recovery);}
+            if(recovery!=null)throw new IOException(original.Message+" "+recovery,original);
             throw;
         }finally{if(Directory.Exists(stage))Clean(stage);}
         if(moved)Clean(backup);
-        string message=remove?"VR Mouse was removed. Your saved SteamVR preferences were kept.":"Installed. Start SteamVR and open Settings > VR Mouse Controls. Press Ctrl + Alt + M to release the mouse.";
+        string message=remove?"SteamVR Mouse Controls was uninstalled.":
+            action==SetupAction.Repair?"SteamVR Mouse Controls was repaired.":
+            action==SetupAction.Reinstall?"SteamVR Mouse Controls was reinstalled.":
+            "SteamVR Mouse Controls was installed.";
+        if(clean)message+=remove?"\nVR Mouse Controls preferences were removed.":"\nVR Mouse Controls preferences were reset to defaults.";
+        else if(remove||action==SetupAction.Repair||action==SetupAction.Reinstall)
+            message+="\nYour saved preferences were kept.";
+        if(!remove)message+="\nStart SteamVR and open Settings > VR Mouse Controls. Press Ctrl + Alt + M to release the mouse.";
         return message+(Directory.Exists(backup)?"\nRemaining files were kept in "+backup:"");
     }
  }
- class Window:Form {
-    Installer setup;
-    Button install,remove;
-    Label AddText(string text,int y,int h,float pt,Color color,FontStyle style=FontStyle.Regular){
-        var l=new Label{Text=text,Location=new Point(30,y),Size=new Size(484,h),ForeColor=color,Font=new Font("Segoe UI",pt,style)};
-        Controls.Add(l);return l;
-    }
-    Button ActionButton(string label,int left,bool primary){
-        var b=new Button{Text=label,Location=new Point(left,325),Size=new Size(149,44),FlatStyle=FlatStyle.Flat,BackColor=primary?Color.FromArgb(100,201,255):Color.FromArgb(32,34,40),ForeColor=primary?BackColor:Color.White,Font=new Font("Segoe UI",10,FontStyle.Bold)};
-        b.FlatAppearance.BorderSize=0;Controls.Add(b);return b;
-    }
-    internal Window(Installer engine){
-        setup=engine;Text="SteamVR Mouse Controls Setup";StartPosition=FormStartPosition.CenterScreen;
-        AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
-        FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;ClientSize=new Size(544,437);
-        BackColor=Color.FromArgb(8,9,11);
-        AddText("STEAMVR     /     WINDOWS x64     /     v1.0.1",26,25,10,Color.FromArgb(100,201,255),FontStyle.Bold);
-        AddText("SteamVR Mouse Controls",53,60,23,Color.White,FontStyle.Bold);
-        AddText("Look to aim. Click to select. Hold and scroll to move a floating window closer or farther away.",121,62,12,Color.White);
-        AddText("Exit SteamVR first. Install for this Windows account. To uninstall later, open Windows Settings > Apps > Installed apps and find SteamVR Mouse Controls.",194,64,10.5f,Color.LightSteelBlue);
-        AddText("Both side buttons are reserved in VR by default.\nCtrl + Alt + M restores desktop controls.",261,56,10.5f,Color.White,FontStyle.Bold);
-        install=ActionButton("Install",30,true);remove=ActionButton("Remove",197,false);
-        var close=ActionButton("Close",364,false);CancelButton=close;
-        close.Click+=(s,e)=>Close();install.Click+=(s,e)=>Go(false);remove.Click+=(s,e)=>Go(true);
-        var help=new LinkLabel{Text="Readme and mouse compatibility",Location=new Point(30,388),Size=new Size(460,32),LinkColor=Color.FromArgb(100,201,255),Font=new Font("Segoe UI",10)};
-        help.LinkClicked+=delegate{
-           using(var pane=new Form{Text="SteamVR Mouse Controls   /   README",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(690,520)})
-           using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("readme"))){
-              pane.Controls.Add(new RichTextBox{Dock=DockStyle.Fill,ReadOnly=true,BackColor=BackColor,ForeColor=Color.White,Font=new Font("Segoe UI",11),Text=reader.ReadToEnd(),DetectUrls=false});
-              pane.ShowDialog(this);
-           }
-        };
-        Controls.Add(help);
-        RefreshButtons();
-    }
-    void RefreshButtons(){install.Text=setup.Installed?"Repair / update":"Install";remove.Enabled=setup.Installed;}
-    void Go(bool uninstall){
-        if(uninstall&&MessageBox.Show(this,"Remove VR Mouse from this account?",Text,MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
-        try{UseWaitCursor=true;string message=setup.Run(uninstall);RefreshButtons();MessageBox.Show(this,message,Text);}
-        catch(Exception ex){MessageBox.Show(this,ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);}
-        finally{UseWaitCursor=false;}
-    }
+ }
+ partial class Window:Form {
     // Run removal outside the driver folder so Windows can release the installed executable.
     internal static string StageRemoval(){
         string temp=Path.Combine(Path.GetTempPath(),"VRMouse-Remove-"+Guid.NewGuid().ToString("N")+".exe");
@@ -282,10 +315,8 @@ namespace VRMouseSetup {
         using(var gate=new Mutex(true,@"Local\VRMouse.Setup",out first)){
             if(!first)return;
             try{
-                if(removal){
-                    if(MessageBox.Show("Remove SteamVR Mouse Controls from this account? SteamVR preferences will be kept.","SteamVR Mouse Controls",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes)
-                        MessageBox.Show(engine.Run(true),"SteamVR Mouse Controls");
-                }else Application.Run(new Window(engine));
+                if(removal)Window.ConfirmRemoval(null,engine);
+                else Application.Run(new Window(engine));
             }
             catch(Exception ex){MessageBox.Show(ex.Message,"SteamVR Mouse Controls Setup");}
         }

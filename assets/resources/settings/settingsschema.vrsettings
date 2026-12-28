@@ -5,6 +5,10 @@
     "show_without_hmd": true,
     "values": [
       {
+        "control": "label",
+        "label": "#{vrmouse}Setting_mouse_heading"
+      },
+      {
         "name": "/settings/driver_vrmouse/vrmouse_button",
         "control": "select",
         "label": "Mouse Button for VR Clicks",
@@ -37,6 +41,38 @@
         ]
       },
       {
+        "name": "/settings/driver_vrmouse/dashboard_button",
+        "control": "select",
+        "label": "#{vrmouse}Setting_dashboard_toggle",
+        "type": "int",
+        "options": [
+          {
+            "value": 1,
+            "label": "#{vrmouse}Setting_dashboard_back"
+          },
+          {
+            "value": 2,
+            "label": "#{vrmouse}Setting_dashboard_forward"
+          },
+          {
+            "value": 3,
+            "label": "#{vrmouse}Setting_dashboard_middle"
+          },
+          {
+            "value": 4,
+            "label": "#{vrmouse}Setting_dashboard_left"
+          },
+          {
+            "value": 5,
+            "label": "#{vrmouse}Setting_dashboard_right"
+          },
+          {
+            "value": 0,
+            "label": "#{vrmouse}Setting_dashboard_off"
+          }
+        ]
+      },
+      {
         "name": "/settings/driver_vrmouse/scroll_sensitivity",
         "control": "slider",
         "label": "Scroll Sensitivity (%)",
@@ -48,13 +84,13 @@
       {
         "name": "/settings/driver_vrmouse/exclusive_mouse",
         "control": "toggle",
-        "label": "Block other desktop clicks and scrolling",
+        "label": "Block All other desktop clicks and scrolling",
         "on_label": "Yes",
         "off_label": "No"
       },
       {
         "control": "label",
-        "label": "When blocking is on, use the box below to choose a Windows left-click button. If it matches your VR button, another is assigned automatically. Press Ctrl + Alt + M to restore Windows controls.",
+        "label": "When blocking is on, use the box below to choose a Windows left-click button. If it matches either mouse assignment, another is assigned automatically. Press Ctrl + Alt + M to restore Windows controls.",
         "requires": {
           "/settings/driver_vrmouse/exclusive_mouse": true
         }
@@ -91,9 +127,13 @@
         }
       },
       {
+        "control": "label",
+        "label": "#{vrmouse}Setting_keyboard_heading"
+      },
+      {
         "name": "/settings/driver_vrmouse/keyboard_enabled",
         "control": "toggle",
-        "label": "Keyboard Backup",
+        "label": "VR click keyboard backup",
         "on_label": "#{vrmouse}Setting_enable_On",
         "off_label": "#{vrmouse}Setting_enable_Off",
         "requires_restart": false
@@ -101,7 +141,7 @@
       {
         "name": "/settings/driver_vrmouse/keyboard_click_key",
         "control": "select",
-        "label": "Keyboard Input",
+        "label": "VR click key",
         "type": "int",
         "options": [
           {
@@ -208,6 +248,137 @@
         "requires": {
           "/settings/driver_vrmouse/keyboard_enabled": true
         }
+      },
+      {
+        "name": "/settings/driver_vrmouse/dashboard_keyboard_enabled",
+        "control": "toggle",
+        "label": "#{vrmouse}Setting_dashboard_keyboard_enabled",
+        "on_label": "#{vrmouse}Setting_enable_On",
+        "off_label": "#{vrmouse}Setting_enable_Off",
+        "requires_restart": false
+      },
+      {
+        "name": "/settings/driver_vrmouse/dashboard_keyboard_key",
+        "control": "select",
+        "label": "#{vrmouse}Setting_dashboard_keyboard_key",
+        "type": "int",
+        "options": [
+          {
+            "value": 0,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Win"
+          },
+          {
+            "value": 9,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Tab"
+          },
+          {
+            "value": 145,
+            "label": "#{vrmouse}Setting_keyboard_click_key_ScrollLock"
+          },
+          {
+            "value": 93,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Apps"
+          },
+          {
+            "value": 19,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Pause"
+          },
+          {
+            "value": 45,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Insert"
+          },
+          {
+            "value": 36,
+            "label": "#{vrmouse}Setting_keyboard_click_key_Home"
+          },
+          {
+            "value": 35,
+            "label": "#{vrmouse}Setting_keyboard_click_key_End"
+          },
+          {
+            "value": 162,
+            "label": "#{vrmouse}Setting_keyboard_click_key_LeftCtrl"
+          },
+          {
+            "value": 164,
+            "label": "#{vrmouse}Setting_keyboard_click_key_LeftAlt"
+          },
+          {
+            "value": 163,
+            "label": "#{vrmouse}Setting_keyboard_click_key_RightCtrl"
+          },
+          {
+            "value": 165,
+            "label": "#{vrmouse}Setting_keyboard_click_key_RightAlt"
+          },
+          {
+            "value": 112,
+            "label": "F1"
+          },
+          {
+            "value": 113,
+            "label": "F2"
+          },
+          {
+            "value": 114,
+            "label": "F3"
+          },
+          {
+            "value": 115,
+            "label": "F4"
+          },
+          {
+            "value": 116,
+            "label": "F5"
+          },
+          {
+            "value": 117,
+            "label": "F6"
+          },
+          {
+            "value": 118,
+            "label": "F7"
+          },
+          {
+            "value": 119,
+            "label": "F8"
+          },
+          {
+            "value": 120,
+            "label": "F9"
+          },
+          {
+            "value": 121,
+            "label": "F10"
+          },
+          {
+            "value": 122,
+            "label": "F11"
+          },
+          {
+            "value": 123,
+            "label": "F12"
+          },
+          {
+            "value": 124,
+            "label": "F13"
+          }
+        ],
+        "requires": {
+          "/settings/driver_vrmouse/dashboard_keyboard_enabled": true
+        }
+      },
+      {
+        "control": "label",
+        "label": "#{vrmouse}Setting_dashboard_heading"
+      },
+      {
+        "name": "/settings/driver_vrmouse/hide_dashboard_icon",
+        "control": "toggle",
+        "label": "#{vrmouse}Setting_hide_dashboard_icon",
+        "on_label": "#{vrmouse}Setting_enable_On",
+        "off_label": "#{vrmouse}Setting_enable_Off",
+        "requires_restart": false
       }
     ]
   }

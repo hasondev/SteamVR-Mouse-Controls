@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -7,12 +7,13 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
  static string VR { get { return Path.Combine(OpenVR.RuntimePath(),@"bin\win64\vrserver.exe"); } }
  static string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"VRMouse.");
  static Process vr;
- static int session=Process.GetCurrentProcess().SessionId;
+ static int CurrentSession(){using(var self=Process.GetCurrentProcess())return self.SessionId;}
+ static int session=CurrentSession();
  static Stopwatch time=Stopwatch.StartNew();
  static IntPtr hook;
  static bool held,paired;
  static int lastError;
- static string previous;
+ static long previousStatus=-1;
  delegate IntPtr Callback(int code,IntPtr msg,IntPtr data);
  static Callback cb=OnMouse;
  [DllImport("user32.dll",SetLastError=true)] static extern IntPtr SetWindowsHookEx(int id,Callback f,IntPtr mod,uint thread);
@@ -41,9 +42,11 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
  try{
  using(var f=MemoryMappedFile.OpenExisting("VRMouse.Input.v3",MemoryMappedFileRights.ReadWrite)){
  var a=f.CreateViewAccessor(0,28,MemoryMappedFileAccess.ReadWrite);
- if(a.ReadInt32(8)!=0x564D0003||a.ReadInt32(4)!=vr.Id){a.Dispose();return;}
+ try{
+ if(a.ReadInt32(8)!=0x564D0003||a.ReadInt32(4)!=vr.Id)return;
  sequence=a.ReadInt32(12)&~1;
- a.Write(12,sequence);link=a;Log("VR Mouse v3 connected to SteamVR PID "+vr.Id);
+ a.Write(12,sequence);link=a;a=null;Log("VR Mouse v3 connected to SteamVR PID "+vr.Id);
+ }finally{if(a!=null)a.Dispose();}
  }}catch(IOException){}catch(UnauthorizedAccessException){}
  }
  static bool Key(bool down){
@@ -73,6 +76,36 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
  static int captured;
  const string desktopSetting="desktop_left_button";
  static int desktopButton=4;
+ const string dashboardSetting="dashboard_button";
+ // Stay unbound until the first settings read.
+ static int dashboardButton;
+ static int DashboardSelection(int value,EVRSettingsError error){
+    if(error==EVRSettingsError.UnsetSettingHasNoDefault)return 2;
+    return error==0&&value>=0&&value<=5?value:0;
+ }
+ static bool BlockAvailable { get { return mode!=0||dashboardButton!=0; } }
+ static bool DesktopReserved(int button){
+    return button>0&&(button==mode||button==dashboardButton);
+ }
+ static bool Blocking { get { return exclusive&&BlockAvailable&&canEscape&&!emergency; } }
+ static bool DashboardConflict(){
+    return dashboardButton!=0 && (dashboardButton==mode ||
+        (exclusive && dashboardButton==desktopButton));
+ }
+ static bool DashboardAllowed(){
+    return !emergency && !DashboardConflict() && Allowed(dashboardButton,exclusive,canEscape);
+ }
+ static void SetDashboardButton(int value){
+    if(emergency||value<0||value>5)return;
+    EVRSettingsError err=0;
+    OpenVR.Settings.SetInt32(section,dashboardSetting,value,ref err);
+    saveError=err!=0;
+    if(!saveError){
+       dashboardButton=value;ResolveDesktop();
+       DashboardToggle.Cancel();
+    }
+    dirty=true;nextUpdate=0;
+ }
  static bool leftSent;
  static long sentAt;
  [StructLayout(LayoutKind.Explicit,Size=40)]
@@ -87,26 +120,41 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
     return SendInput(1,ref input,40)==1;
  }
  static Control dispatcher;
- static int generation;
+
  static bool deliveredLeft;
  static Func<bool,bool> emitLeft=WindowsLeft;
- static bool QueueLeft(bool down){
-    int epoch=generation;
-    if(dispatcher==null||dispatcher.IsDisposed)return false;
+ // Hook and dispatcher run on the same UI thread. Keep one posted drain
+ // and bounded storage even when the message loop falls behind.
+ const int MaxEdges=64;
+ static readonly bool[] edgesPending=new bool[MaxEdges];
+ static int firstEdge,edgeCount;
+ static bool posted;
+ static readonly Action drain=DrainEdges;
+ static void DrainEdges(){
     try{
-       // Leave the low-level mouse callback before delivering either edge.
-       dispatcher.BeginInvoke(new Action(delegate{
-          if(epoch!=generation)return;
-          if(down&&(emergency||!Ready()||!exclusive||mode==0)){ReleaseDesktop();return;}
-          if(!down&&!deliveredLeft)return;
+       while(edgeCount>0){
+          bool down=edgesPending[firstEdge];
+          firstEdge=(firstEdge+1)%MaxEdges;
+          edgeCount--;
+          if(emergency||(down&&(!Blocking||!Ready()))){ReleaseDesktop();return;}
+          if(!down&&!deliveredLeft)continue;
           if(!emitLeft(down)){Log("Windows click failed; restoring desktop");ReleaseDesktop();return;}
           deliveredLeft=down;
-       }));
-       return true;
-    }catch(InvalidOperationException){return false;}
+       }
+    }finally{posted=false;}
+ }
+ static bool QueueLeft(bool down){
+    if(dispatcher==null||dispatcher.IsDisposed)return false;
+    // Let the existing emergency path release any delivered down event.
+    if(edgeCount==MaxEdges){emergency=true;return false;}
+    edgesPending[(firstEdge+edgeCount)%MaxEdges]=down;
+    edgeCount++;
+    if(posted)return true;
+    try{posted=true;dispatcher.BeginInvoke(drain);return true;}
+    catch(InvalidOperationException){posted=false;edgeCount=0;emergency=true;return false;}
  }
  static void CancelLeft(){
-    generation++;
+    edgeCount=0;
     leftSent=false;
     if(deliveredLeft){if(!emitLeft(false))Log("Windows left release failed");else deliveredLeft=false;}
  }
@@ -115,11 +163,20 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
     if(leftSent&&sendLeft(false))leftSent=false;
  }
  static int DistinctButton(int vrButton,int candidate){
-    if(candidate>=1&&candidate<=5&&candidate!=vrButton)return candidate;
-    return vrButton==4?5:4;
+    if(candidate>=1&&candidate<=5&&candidate!=vrButton&&candidate!=dashboardButton)return candidate;
+    if(vrButton!=4&&dashboardButton!=4)return 4;
+    if(vrButton!=5&&dashboardButton!=5)return 5;
+    return 3;
  }
  static void ResolveDesktop(){
-    if(!exclusive||mode==0)return;
+    if(!exclusive)return;
+    if(!BlockAvailable){
+       exclusive=false;dirty=true;CancelLeft();
+       EVRSettingsError clearError=0;
+       OpenVR.Settings.SetBool(section,"exclusive_mouse",false,ref clearError);
+       if(clearError!=0)saveError=true;
+       return;
+    }
     int corrected=DistinctButton(mode,desktopButton);
     if(corrected==desktopButton)return;
     desktopButton=corrected;
@@ -143,14 +200,17 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
     public void Dispose(){if(canEscape)UnregisterHotKey(Handle,1);DestroyHandle();}
  }
  static void ReleaseDesktop(){
-    CancelLeft();emergency=true;mode=0;exclusive=false;captured=0;paired=false;
+    emergency=true;DashboardToggle.Cancel();dashboardButton=0;CancelLeft();mode=0;exclusive=false;captured=0;paired=false;
     pending=armed=localPress=hover=-1;dirty=true;
     if(hook!=IntPtr.Zero&&UnhookWindowsHookEx(hook))hook=IntPtr.Zero;
     if(held)Key(false);
     EVRSettingsError err=0;
     OpenVR.Settings.SetBool(section,"exclusive_mouse",false,ref err);
+    bool saved=err==0;
     OpenVR.Settings.SetInt32(section,setting,0,ref err);
-    if(err==0)emergency=false;
+    saved &= err==0;
+    OpenVR.Settings.SetInt32(section,dashboardSetting,0,ref err);
+    if(saved&&err==0)emergency=false;
  }
  static bool Allowed(int selected,bool blockAll,bool escape){
     return selected>=1&&selected<=5&&(escape||(!blockAll&&selected<=2));
@@ -170,7 +230,15 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
         }
         return true;
     }
-    if(emergency||!Allowed(mode,exclusive,canEscape)||!Ready())return false;
+    if(emergency||!Ready())return false;
+    if(button==dashboardButton&&DashboardAllowed()){
+        if((captured&bit)==0){
+            captured|=bit;
+            DashboardToggle.Request();
+        }
+        return true;
+    }
+    if(!Blocking&&!Allowed(mode,exclusive,canEscape))return false;
     if((captured&bit)!=0)return true;
     if(exclusive&&button==desktopButton){
         // With the default assignment preserve native clicks including drags and double-clicks.
@@ -194,7 +262,7 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
       case 0x207:case 0x208:return CaptureButton(3,msg==0x207);
       case 0x20B:case 0x20C:return CaptureButton((int)((uint)data>>16),msg==0x20B);
       case 0x20A:if(RouteWheel(data>>16))return true;goto case 0x20E;
-      case 0x20E:return exclusive&&canEscape&&mode!=0&&Ready();
+      case 0x20E:return Blocking&&Ready();
       default:return false;
     }
  }
@@ -287,38 +355,61 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
  int vk=OpenVR.Settings.GetInt32(section,"keyboard_click_key",ref e);
  if(e==0)next=KeyLabel(vk);
  }
- if(backupKey!=next){backupKey=next;if(!KeyOn)picking=false;dirty=true;Log("Keyboard backup "+(next==null?"unavailable":next==""?"off":next));}
+ if(backupKey!=next){backupKey=next;if(page==0&&!KeyOn)picking=false;dirty=true;Log("Keyboard backup "+(next==null?"unavailable":next==""?"off":next));}
+ SyncDashboardKeyboard();
  }
  static void SyncMode(){
- SyncKeyboard();SyncSpeed();
+ SyncDashboardIcon();SyncKeyboard();SyncSpeed();
  if(paired||held||captured!=0||emergency)return;
  EVRSettingsError err=0;
+ int bind=OpenVR.Settings.GetInt32(section,dashboardSetting,ref err);
+ bool bindingsRead=err==0||err==EVRSettingsError.UnsetSettingHasNoDefault;
+ bind=DashboardSelection(bind,err);
+ if(bind!=dashboardButton){dashboardButton=bind;dirty=true;DashboardToggle.Cancel();}
  int v=OpenVR.Settings.GetInt32(section,setting,ref err);
+ bindingsRead &= err==0&&v>=0&&v<=5;
  if(err==0&&v>=0&&v<=5&&v!=mode){mode=v;dirty=true;}
  bool requested=OpenVR.Settings.GetBool(section,"exclusive_mouse",ref err);
- if(err==0&&exclusive!=requested){exclusive=requested;dirty=true;}
+ requested=requested&&err==0&&bindingsRead;
+ if(exclusive!=requested){exclusive=requested;dirty=true;}
  int selected=OpenVR.Settings.GetInt32(section,desktopSetting,ref err);
  if(desktopButton!=(err==0?selected:4))dirty=true;desktopButton=err==0?selected:4;
  ResolveDesktop();
  }
  static void Update(){
- if(emergency&&mode!=0)ReleaseDesktop();if(mode==0&&deliveredLeft)CancelLeft();
+ if(emergency&&BlockAvailable)ReleaseDesktop();
  SyncMode();
- Find(ref vr,VR);
+ if(!Live(vr))Find(ref vr,VR);
  if(!Live(vr)){Application.ExitThread();return;}
- Connect();bool active=Ready()&&Allowed(mode,exclusive,canEscape)&&!emergency;
- if(leftSent&&(!active||(captured&(1<<desktopButton))==0||time.ElapsedMilliseconds-sentAt>120000)){
+ Connect();
+ bool ready=Ready()&&!emergency;
+ bool active=ready&&Allowed(mode,exclusive,canEscape);
+ bool desktopActive=ready&&Blocking;
+ if(!desktopActive&&(deliveredLeft||leftSent)){CancelLeft();captured&=~(1<<desktopButton);}
+ if(leftSent&&(!desktopActive||(captured&(1<<desktopButton))==0||time.ElapsedMilliseconds-sentAt>120000)){
     EndLeft();captured&=~(1<<desktopButton);
  }
  if(held&&(!active||!paired||time.ElapsedMilliseconds-pressedAt>120000)){Key(false);paired=false;captured&=~(1<<mode);localPress=-1;}
  if(held)link.Write(16,Environment.TickCount);
- if(active&&hook==IntPtr.Zero){
+ bool needHook=active||desktopActive||(DashboardAllowed()&&ready);
+ if(needHook&&hook==IntPtr.Zero){
  hook=SetWindowsHookEx(14,cb,GetModuleHandle(null),0);
  if(hook==IntPtr.Zero)lastError=Marshal.GetLastWin32Error();
  }
- if(!active&&captured==0&&!paired&&hook!=IntPtr.Zero&&UnhookWindowsHookEx(hook))hook=IntPtr.Zero;
- string s="Escape="+canEscape+" Exclusive="+exclusive+" DesktopLeft="+desktopButton+" Mapping="+(active&&hook!=IntPtr.Zero)+" Depth wheel="+(Ready()&&link.ReadInt32(24)==1)+" Standalone driver="+Ready()+" mode="+mode+" hook="+(hook!=IntPtr.Zero)+" error="+lastError;
- if(previous!=s){Log(s);dirty=true;previous=s;}
+ if(!needHook&&captured==0&&!paired&&hook!=IntPtr.Zero&&UnhookWindowsHookEx(hook))hook=IntPtr.Zero;
+ bool depth=ready&&link.ReadInt32(24)==1;
+ bool attached=hook!=IntPtr.Zero;
+ bool conflict=DashboardConflict();
+ // Compare primitives before constructing the diagnostic string.
+ long status=((long)(uint)lastError<<24)|((long)desktopButton<<16)|((long)dashboardButton<<12)|
+    ((long)mode<<8)|(canEscape?1L:0)|(exclusive?2L:0)|(conflict?4L:0)|(needHook?8L:0)|
+    (attached?16L:0)|(depth?32L:0)|(ready?64L:0);
+ if(previousStatus!=status){
+    previousStatus=status;dirty=true;
+    Log("Escape="+canEscape+" Exclusive="+exclusive+" Dashboard="+dashboardButton+" Conflict="+conflict+
+        " DesktopLeft="+desktopButton+" Mapping="+(needHook&&attached)+" Depth wheel="+depth+
+        " Standalone driver="+ready+" mode="+mode+" hook="+attached+" error="+lastError);
+ }
  }
  // One device and texture per helper session. Only discard CPU-side
  // drawing resources while hidden. DropTexture still runs on error/exit.
@@ -397,6 +488,9 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
     if(resuming && gpu!=null && !fallback)Log("Dashboard DirectX texture reused");
  }
  }
+ static void OnTick(object sender,EventArgs args){
+    try{Tick();}catch(Exception ex){Log(ex.ToString());Application.ExitThread();}
+ }
  [STAThread] static void Main(string[] args){
  bool first;
  using(var mutex=new System.Threading.Mutex(true,@"Local\VRMouseDashboard",out first)){
@@ -408,19 +502,28 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
  Find(ref vr,VR);if(!Live(vr))return;
  EVRInitError e=0;sys=OpenVR.Init(ref e,EVRApplicationType.VRApplication_Overlay);
  if(sys==null)throw new Exception(e.ToString());
+ DashboardToggle.Configure();
  o=OpenVR.Overlay;
  Check(o.CreateDashboardOverlay(id,displayName,ref panel,ref thumb));
+ SyncDashboardIcon();
  Push(b,thumb);}
  Check(o.SetOverlayWidthInMeters(panel,1.65f));
  HmdVector2_t scale=new HmdVector2_t{v0=1200,v1=780};
  Check(o.SetOverlayMouseScale(panel,ref scale));
  Check(o.SetOverlayInputMethod(panel,VROverlayInputMethod.Mouse));
  dispatcher=new Control();dispatcher.CreateControl();escapeWindow=new EscapeWindow();Update();Draw(false);Log("Dashboard ready");
- timer.Interval=400;timer.Tick+=delegate{try{Tick();}catch(Exception ex){Log(ex.ToString());Application.ExitThread();}};
+ dashboardTimer.Tick+=PollDashboardKey;
+ timer.Interval=400;timer.Tick+=OnTick;
  timer.Start();Application.Run();
  }catch(Exception ex){Log(ex.ToString());}
- finally{FreeFrame();timer.Stop();CancelLeft();if(dispatcher!=null)dispatcher.Dispose();if(escapeWindow!=null)escapeWindow.Dispose();if(hook!=IntPtr.Zero)UnhookWindowsHookEx(hook);for(int i=0;held&&i<5;i++)if(!Key(false))System.Threading.Thread.Sleep(50);
- if(link!=null)link.Dispose();if(o!=null&&panel!=0)o.DestroyOverlay(panel);DropTexture();if(sys!=null)OpenVR.Shutdown();Log("Exited");}
+ finally{
+ dashboardTimer.Stop();dashboardTimer.Tick-=PollDashboardKey;dashboardTimer.Dispose();
+ timer.Stop();timer.Tick-=OnTick;timer.Dispose();
+ FreeFrame();DashboardToggle.Cancel();CancelLeft();
+ if(dispatcher!=null)dispatcher.Dispose();if(escapeWindow!=null)escapeWindow.Dispose();if(hook!=IntPtr.Zero)UnhookWindowsHookEx(hook);for(int i=0;held&&i<5;i++)if(!Key(false))System.Threading.Thread.Sleep(50);
+ if(link!=null)link.Dispose();
+ if(vr!=null)vr.Dispose();
+ if(o!=null&&panel!=0)o.DestroyOverlay(panel);DropTexture();if(sys!=null)OpenVR.Shutdown();Log("Exited");}
  }}}
 
 
