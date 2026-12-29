@@ -12,9 +12,13 @@ https://github.com/user-attachments/assets/a8158dd6-653f-40e3-a257-77ff05b3f307
 
 ## New in v1.0.2
 
-[Watch the v1.0.2 demo](https://github.com/hasondev/SteamVR-Mouse-Controls/releases/download/v1.0.2/SteamVR-Desktop-Demo.mp4)
+The dashboard shortcut works while a game is launching. Press **Mouse 5** or **Home** to open the SteamVR dashboard, then press it again to return to the game without clicking the background.
 
-See how to navigate the desktop, adjust VR Mouse Controls and hide the dashboard icon while a game loads. The demo follows an iRacing session from launch to the track and shows how to switch between the dashboard and an active app.
+Watch how to navigate the desktop, adjust VR Mouse Controls and hide the dashboard icon while iRacing loads, then switch back to the track.
+
+https://github.com/user-attachments/assets/9f044491-cc5c-4285-a468-fc1e122b1ca8
+
+[Download the full-resolution demo](https://github.com/hasondev/SteamVR-Mouse-Controls/releases/download/v1.0.2/SteamVR-Desktop-Demo.mp4)
 
 ## Default controls
 
