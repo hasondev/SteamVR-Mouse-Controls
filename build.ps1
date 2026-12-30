@@ -33,22 +33,30 @@ Push-Location $dir
 try{
     & $cl /nologo /std:c++17 /utf-8 /O2 /MT /EHsc /LD /DNDEBUG /D_WINDOWS /D_USRDLL /DUNICODE /D_UNICODE $inc /Idetours\lib\native\include /Imicrosoft.windows.implementationlibrary\include ..\src\Driver.cpp ..\src\HmdShimDriver.cpp ..\src\ShimDriverManager.cpp ..\src\dllmain.cpp ..\src\driverlog.cpp /link "/out:$bin\driver_vrmouse.dll" detours\lib\native\libs\x64\detours.lib user32.lib advapi32.lib ole32.lib shell32.lib
     Assert-Result
+    & $cl /nologo /std:c++17 /MT /EHsc /LD $inc ..\tests\QuickMock.cpp /link /out:QuickMock.dll
+    Assert-Result
     foreach($name in 'DepthTests','HoldTests','OwnerTests'){
         & $cl /nologo /std:c++17 /utf-8 /MT /EHsc $inc "..\tests\$name.cpp"
         Assert-Result
         & ".\$name.exe";Assert-Result
     }
 }finally{Pop-Location}
-& $csc /nologo /optimize /platform:x64 /unsafe /target:winexe "/out:$bin\VRMouse.exe" src\openvr_api.cs src\VRMouse.cs src\IconVisibility.cs src\DashboardKey.cs src\DashboardToggle.cs src\Panel.cs src\Texture.cs
+& $csc /nologo /optimize /platform:x64 /unsafe /target:winexe "/out:$bin\VRMouse.exe" src\openvr_api.cs src\VRMouse.cs src\QuickGate.cs src\GreenRing.cs /resource:assets\Ring.bin,RecenterRing src\IconVisibility.cs src\DashboardKey.cs src\DashboardToggle.cs src\Panel.cs src\Texture.cs
 Assert-Result
-& $csc /nologo /platform:x64 /unsafe /define:MOUSE_TESTS /main:TestEntry /out:build\MouseTests.exe src\openvr_api.cs src\VRMouse.cs src\IconVisibility.cs src\DashboardKey.cs src\DashboardToggle.cs src\Panel.cs src\Texture.cs tests\MouseTests.cs tests\DashboardKeyTests.cs tests\IconTests.cs
+& $csc /nologo /platform:x64 /unsafe /define:MOUSE_TESTS /main:TestEntry /out:build\MouseTests.exe src\openvr_api.cs src\VRMouse.cs src\QuickGate.cs src\GreenRing.cs /resource:assets\Ring.bin,RecenterRing src\IconVisibility.cs src\DashboardKey.cs src\DashboardToggle.cs src\Panel.cs src\Texture.cs tests\MouseTests.cs tests\QuickTests.cs tests\DashboardKeyTests.cs tests\IconTests.cs
 Assert-Result
 .\build\MouseTests.exe;Assert-Result
+if((Get-FileHash build\decoded.rgba).Hash -ne '19A707BCCB9CCCF5FD2ADD6E901A44C53E5BB8E7AF09058FA5165FC566FCF740'){throw "Recenter artwork mismatch"}
 & $csc /nologo /platform:x64 /unsafe /define:MOUSE_TESTS /out:build\CommandTests.exe src\openvr_api.cs src\DashboardToggle.cs tests\CommandTests.cs
 Assert-Result
 .\build\CommandTests.exe;Assert-Result
+& $csc /nologo /platform:x64 /unsafe /out:build\RingTransport.exe src\openvr_api.cs src\Texture.cs src\GreenRing.cs /resource:assets\Ring.bin,RecenterRing tests\RingTransport.cs
+Assert-Result
+.\build\RingTransport.exe;Assert-Result
 $zip="$dir\$($bundle.Name).zip"
 [IO.Compression.ZipFile]::CreateFromDirectory($bundle.FullName,$zip)
+Write-Output $zip
+
 $flags=@('/nologo','/platform:x64','/optimize','/win32icon:assets\Setup.ico','/r:System.Web.Extensions.dll','/r:System.IO.Compression.dll',"/resource:$zip,bundle","/resource:README.md,readme","/resource:assets\setup-tile.png,mouseicon")
 & $csc @flags /main:SetupTests /out:build\SetupTests.exe installer\Setup.cs installer\Preferences.cs installer\Window.cs tests\SetupTests.cs
 Assert-Result

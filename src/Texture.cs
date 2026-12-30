@@ -5,7 +5,7 @@ using System.Drawing.Imaging;
 using Valve.VR;
 partial class VRMouse {
  sealed class PanelTexture:IDisposable {
-   IntPtr device,context,texture;
+   IntPtr device,context,texture,ringTexture;
    [StructLayout(LayoutKind.Sequential)]
    struct Desc {public uint width,height,levels,array,format,count,quality,usage,bind,cpu,misc;}
    [DllImport("dxgi.dll")] static extern int CreateDXGIFactory1(ref Guid iid,out IntPtr factory);
@@ -41,7 +41,16 @@ partial class VRMouse {
       flush(context);
       return new Texture_t{handle=texture,eType=ETextureType.DirectX,eColorSpace=EColorSpace.Gamma};
    }
-   public void Dispose(){Release(ref texture);Release(ref context);Release(ref device);}
+   public Texture_t CopyRing(IntPtr rgba){
+      if(ringTexture==IntPtr.Zero){
+        Desc desc=new Desc{width=RingArtwork.Side,height=RingArtwork.Side,levels=1,array=1,format=28,count=1,bind=8};
+        Marshal.ThrowExceptionForHR(Method<CreateTexture>(device,5)(device,ref desc,IntPtr.Zero,out ringTexture));
+      }
+      upload(context,ringTexture,0,IntPtr.Zero,rgba,RingArtwork.Side*4,0);
+      flush(context);
+      return new Texture_t{handle=ringTexture,eType=ETextureType.DirectX,eColorSpace=EColorSpace.Gamma};
+   }
+   public void Dispose(){Release(ref ringTexture);Release(ref texture);Release(ref context);Release(ref device);}
    static void Release(ref IntPtr p){if(p!=IntPtr.Zero){Marshal.Release(p);p=IntPtr.Zero;}}
  }
  static PanelTexture gpu;

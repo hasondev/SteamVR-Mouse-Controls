@@ -35,17 +35,17 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
  static int sequence, pending=-1, armed=-1;
  static long pressedAt; static bool panelOpen; static int localPress=-1;
  static bool Ready(){
- return link!=null&&Live(vr)&&link.ReadInt32(8)==0x564D0003&&link.ReadInt32(4)==vr.Id&&unchecked((uint)(Environment.TickCount-link.ReadInt32(0)))<2200u;
+ return link!=null&&Live(vr)&&link.ReadInt32(8)==0x564D0004&&link.ReadInt32(4)==vr.Id&&unchecked((uint)(Environment.TickCount-link.ReadInt32(0)))<2200u;
  }
  static void Connect(){
  if(link!=null)return;
  try{
- using(var f=MemoryMappedFile.OpenExisting("VRMouse.Input.v3",MemoryMappedFileRights.ReadWrite)){
- var a=f.CreateViewAccessor(0,28,MemoryMappedFileAccess.ReadWrite);
+ using(var f=MemoryMappedFile.OpenExisting("VRMouse.QuickLab.v4",MemoryMappedFileRights.ReadWrite)){
+ var a=f.CreateViewAccessor(0,36,MemoryMappedFileAccess.ReadWrite);
  try{
- if(a.ReadInt32(8)!=0x564D0003||a.ReadInt32(4)!=vr.Id)return;
+ if(a.ReadInt32(8)!=0x564D0004||a.ReadInt32(4)!=vr.Id)return;
  sequence=a.ReadInt32(12)&~1;
- a.Write(12,sequence);link=a;a=null;Log("VR Mouse v3 connected to SteamVR PID "+vr.Id);
+ a.Write(32,0);a.Write(12,sequence);link=a;a=null;Log("VR Mouse 1.0.3 v4 connected to SteamVR PID "+vr.Id);
  }finally{if(a!=null)a.Dispose();}
  }}catch(IOException){}catch(UnauthorizedAccessException){}
  }
@@ -200,7 +200,7 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
     public void Dispose(){if(canEscape)UnregisterHotKey(Handle,1);DestroyHandle();}
  }
  static void ReleaseDesktop(){
-    emergency=true;DashboardToggle.Cancel();dashboardButton=0;CancelLeft();mode=0;exclusive=false;captured=0;paired=false;
+    CancelQuick();StopQuick();emergency=true;DashboardToggle.Cancel();dashboardButton=0;CancelLeft();mode=0;exclusive=false;captured=0;paired=false;
     pending=armed=localPress=hover=-1;dirty=true;
     if(hook!=IntPtr.Zero&&UnhookWindowsHookEx(hook))hook=IntPtr.Zero;
     if(held)Key(false);
@@ -221,6 +221,7 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
     if(!down){
         if((captured&bit)==0)return false;
         captured &= ~bit;
+        if(button==quickOwner){ReleaseQuick();return true;}
         if(button==desktopButton&&leftSent){EndLeft();return true;}
         if(button==mode&&paired){
             paired=false;
@@ -234,7 +235,7 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
     if(button==dashboardButton&&DashboardAllowed()){
         if((captured&bit)==0){
             captured|=bit;
-            DashboardToggle.Request();
+            BeginQuick(button);
         }
         return true;
     }
@@ -433,7 +434,7 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
  }
  static long nextStopCheck; static bool CheckStop(){nextStopCheck=time.ElapsedMilliseconds+900;return File.Exists(path+"stop");} static long dropAt; static long clearAt; static void Tick(){
  VREvent_t ev=new VREvent_t();
- while(sys.PollNextEvent(ref ev,size))if(ev.eventType==700){sys.AcknowledgeQuit_Exiting();Application.ExitThread();return;}
+ if(!DrainEvents())return;
  if(held&&link!=null)link.Write(16,Environment.TickCount);if(time.ElapsedMilliseconds>=nextUpdate){Update();nextUpdate=time.ElapsedMilliseconds+750;}
  if(time.ElapsedMilliseconds>=nextStopCheck&&CheckStop()&&!held&&captured==0){Application.ExitThread();return;}
  bool visible=o.IsOverlayVisible(panel)&&o.IsDashboardVisible();
@@ -512,12 +513,12 @@ using System.IO.MemoryMappedFiles;using Valve.VR;using System.Drawing;using Syst
  Check(o.SetOverlayMouseScale(panel,ref scale));
  Check(o.SetOverlayInputMethod(panel,VROverlayInputMethod.Mouse));
  dispatcher=new Control();dispatcher.CreateControl();escapeWindow=new EscapeWindow();Update();Draw(false);Log("Dashboard ready");
- dashboardTimer.Tick+=PollDashboardKey;
+ quickTimer.Tick+=QuickTick;dashboardTimer.Tick+=PollDashboardKey;
  timer.Interval=400;timer.Tick+=OnTick;
  timer.Start();Application.Run();
  }catch(Exception ex){Log(ex.ToString());}
  finally{
- dashboardTimer.Stop();dashboardTimer.Tick-=PollDashboardKey;dashboardTimer.Dispose();
+ CancelQuick();StopQuick();quickTimer.Dispose();DisposeRing();dashboardTimer.Stop();dashboardTimer.Tick-=PollDashboardKey;dashboardTimer.Dispose();
  timer.Stop();timer.Tick-=OnTick;timer.Dispose();
  FreeFrame();DashboardToggle.Cancel();CancelLeft();
  if(dispatcher!=null)dispatcher.Dispose();if(escapeWindow!=null)escapeWindow.Dispose();if(hook!=IntPtr.Zero)UnhookWindowsHookEx(hook);for(int i=0;held&&i<5;i++)if(!Key(false))System.Threading.Thread.Sleep(50);

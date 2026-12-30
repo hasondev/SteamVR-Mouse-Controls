@@ -18,6 +18,13 @@
         132,
         112
       ]
+    },
+    "/input/recenter": {
+      "binding_image_point": [
+        132,
+        149
+      ],
+      "type": "button"
     }
   },
   "default_bindings": [

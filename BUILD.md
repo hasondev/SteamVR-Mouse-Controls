@@ -18,3 +18,11 @@ Upstream sources include KeyboardNav tag 0.4, OpenVR native headers and driverlo
 Run node tests/preview.cjs with Node 20 or newer for an offline smoke test of the preview controls and exported settings. It uses a simulated document and requires no npm packages. Rebuild Preview.html separately with ./installer/BuildPreview.ps1.
 
 Setup caches a copy in the per-user install folder. Windows Installed apps runs that copy with /uninstall. A temporary worker asks for confirmation outside the install folder so Windows can release the cached executable. A short-lived Windows PowerShell process waits for the worker to exit after completion or cancellation. It removes only the exact temporary copy for that run and retries transient file locks for up to ten seconds. No script file or scheduled task is created. Tests use a unique disposable HKCU key and a simulated SteamVR registry.
+
+## Green countdown
+
+The 79 RGBA frames ship in assets/Ring.bin. The PowerShell build verifies their decoded SHA-256 against the headset-tested artwork. Python and Pillow are needed only to regenerate the artwork with MakeRing.py. Use the supplied asset for a normal build.
+
+For the optional memory comparison, run ./Test-Memory.ps1 on Windows x64 with a Direct3D 11 device. The test substitutes an overlay endpoint, alternates 220 full animations with 220 cancellations per rendering path and writes build/stress-dx.csv and build/stress-raw.csv. Measurements after cycles 40, 80 and so on include forced garbage collection. Rows -1 and -2 show the idle state and disposal.
+
+The release installer bundles the tested application ZIP with the published README. Rebuilding creates a new installer with a different hash. The optional batch launcher verifies the official release installer.

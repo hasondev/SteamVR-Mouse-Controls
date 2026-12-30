@@ -1,82 +1,42 @@
-# v1.0.2 source guide
+# v1.0.3 source guide
 
-[Full diff from v1.0.1](https://github.com/hasondev/SteamVR-Mouse-Controls/compare/v1.0.1...v1.0.2) · [Tagged source](https://github.com/hasondev/SteamVR-Mouse-Controls/tree/v1.0.2) · [Test coverage](../RELEASE.md)
+[Full diff from v1.0.2](https://github.com/hasondev/SteamVR-Mouse-Controls/compare/v1.0.2...v1.0.3) · [Tagged source](https://github.com/hasondev/SteamVR-Mouse-Controls/tree/v1.0.3) · [Test coverage](../RELEASE.md)
 
-## From a mouse press to the SteamVR dashboard
+## From a mouse press to a reset
 
-[VRMouse.cs](../src/VRMouse.cs#L234-L240) checks the assigned dashboard button before the VR click path. Its capture flag prevents a held button from repeatedly opening and closing the dashboard.
-
-```csharp
-if(button==dashboardButton&&DashboardAllowed()){
-    if((captured&bit)==0){
-        captured|=bit;
-        DashboardToggle.Request();
-    }
-    return true;
-}
-```
-
-[DashboardKey.cs](../src/DashboardKey.cs#L20-L29) uses a separate readiness check. The helper polls the configured key without intercepting it. If the same key is assigned to both active actions, VR click wins.
+[VRMouse.cs](../src/VRMouse.cs#L218-L241) captures the assigned dashboard mouse button once per press. [QuickGate.cs](../src/QuickGate.cs#L7-L8) uses elapsed milliseconds for both thresholds.
 
 ```csharp
-static void SampleDashboardKey(bool ready, bool down, bool suppressed) {
-    if(!ready || emergency || DashboardKeyConflict || dashboardVK<0) {
-        dashboardArmed=false;
-        return;
-    }
-    if(!down) { dashboardArmed=true; return; }
-    bool fire=dashboardArmed && !suppressed;
-    dashboardArmed=false;
-    if(fire) DashboardToggle.Request();
-}
+    static readonly Timer quickTimer=new Timer { Interval=12 };
+    const long RingMs=1000, ResetMs=2300;
 ```
 
-Both inputs call [DashboardToggle.Request](../src/DashboardToggle.cs#L26-L44). A worker runs SteamVR’s local `vrcmd.exe --compositorcmd system_dashboard_toggle` outside the mouse callback. A request arriving while the worker is busy is ignored. This depends on SteamVR’s command support.
+| Dashboard state | Mouse gesture | Result |
+| --- | --- | --- |
+| Closed throughout the hold | Press and release | Opens the dashboard on release, regardless of duration. |
+| Open | Release before 1 second | Closes the dashboard. |
+| Open | Hold for 1 second | Starts the green ring in the headset. |
+| Open | Release during the next 1.3 seconds | Hides the ring and leaves the view alone. |
+| Open | Reach 2.3 seconds | Sends one Quick Recenter request and shows a checkmark. |
+| Open | Keep holding after the reset | Sends no further requests until a fresh press. |
 
-## Desktop input
+The [release handler](../src/QuickGate.cs#L47-L59) handles button-up between timer ticks. The [timer callback](../src/QuickGate.cs#L77-L105) cancels a pending request when the dashboard changes state, input becomes unavailable, or the interval between samples exceeds 150 ms. The [keyboard backup](../src/DashboardKey.cs) uses the existing dashboard toggle path.
 
-[VRMouse.cs](../src/VRMouse.cs#L86-L90) keeps desktop blocking available when either mouse action is assigned. Keyboard shortcuts alone do not enable it.
+## Sending one request to SteamVR
 
-```csharp
-static bool BlockAvailable { get { return mode!=0||dashboardButton!=0; } }
-static bool DesktopReserved(int button){
-   return button>0&&(button==mode||button==dashboardButton);
-}
-```
+The helper checks the driver heartbeat, ring visibility and dashboard state before submitting the request. The [shared mapping](../src/SharedMemory.h) carries the request to the [existing headset driver](../src/HmdShimDriver.cpp#L206). The driver consumes the timestamp once. [QuickPulse.h](../src/QuickPulse.h) controls the press and release edges and rejects stale requests.
 
-The helper chooses a free Windows button if an assignment overlaps. It stores at most 64 pending Windows mouse transitions and posts one callback to drain them. If the queue fills, it enters emergency recovery to avoid a stuck click.
+The [headset profile](../assets/resources/input/vrmouse_hmd_profile.json) adds a dedicated button. The [compositor binding](../assets/resources/input/vrcompositor_bindings_vrmouse_hmd.json) connects it to `/actions/quickrecenter/in/Recenter`. The helper draws the green countdown. SteamVR performs the reset. No extra virtual controller or desktop menu is required.
 
-[Panel.cs](../src/Panel.cs) renders both shortcuts and the four-column Desktop clicks summary. The [desktop settings](../assets/resources/settings/settingsschema.vrsettings) share the [same defaults](../assets/resources/settings/default.vrsettings). The new dashboard labels are present in six localization files.
+## Drawing the ring
 
-## Headset registration and cleanup
+[GreenRing.cs](../src/GreenRing.cs) presents a head-relative overlay that accepts no input. Its 79 transparent frames share a pixel buffer. Groups of up to eight frames share a decompression stream. A seek can skip to a new group, and cancellation closes the current stream. [Texture.cs](../src/Texture.cs) uses the dashboard’s Direct3D 11 device with a separate texture for the ring. Raw RGBA is the fallback.
 
-Previously, a new headset wrapper replaced a global pointer before the host confirmed registration. [DeviceOwners.h](../src/DeviceOwners.h#L30-L34) now keeps accepted devices alive and releases a rejected candidate’s slot.
+## Reproducing the checks
 
-```cpp
-std::lock_guard<std::mutex> guard(lock);
-if(accepted) latest=candidate;
-else entries[slot].reset();
-return accepted;
-```
+- [QuickTests.cs](../tests/QuickTests.cs) covers assignment choices, time boundaries, early release, repeat holds and stale requests.
+- [RingTransport.cs](../tests/RingTransport.cs) checks overlay placement, texture reuse and cleanup using a simulated SteamVR endpoint.
+- [MemoryStress.cs](../tests/MemoryStress.cs) records memory, handle counts and CPU samples for both rendering paths.
+- [SetupTests.cs](../tests/SetupTests.cs) exercises the update from v1.0.2 and verifies preference retention and recovery.
 
-[ShimDriverManager.cpp](../src/ShimDriverManager.cpp) bounds ownership by OpenVR’s tracked-device limit. [Driver.cpp](../src/Driver.cpp) requests hook removal during cleanup. [HmdShimDriver.cpp](../src/HmdShimDriver.cpp) shares worker shutdown and mapped-memory cleanup between deactivation and destruction.
-
-The panel compares values directly before redrawing. The helper formats its status only when it changes. The [installer](../installer/Setup.cs) disposes fonts and process objects more consistently.
-
-## Dashboard appearance
-
-[IconVisibility.cs](../src/IconVisibility.cs) changes the dashboard tab flag without disabling the overlay. The [desktop schema](../assets/resources/settings/settingsschema.vrsettings) groups mouse, keyboard and dashboard settings. The [defaults](../assets/resources/settings/default.vrsettings) keep the icon visible.
-
-## Windows setup
-
-[Window.cs](../installer/Window.cs) presents the actions available for the detected state. [Setup.cs](../installer/Setup.cs) checks the selected action again before changing files. Repair keeps an existing registration and restores a missing one. Reinstall and Clean install refresh registration. [Preferences.cs](../installer/Preferences.cs) limits resets to known settings and checks for concurrent changes before replacing the preferences file.
-
-## Review the tests
-
-- [Icon visibility and retries](../tests/IconTests.cs)
-
-- [Mouse routing, blocking, rendered controls and queue limits](../tests/MouseTests.cs)
-- [Keyboard conflicts and rearming](../tests/DashboardKeyTests.cs)
-- [Dashboard command arguments](../tests/CommandTests.cs)
-- [Rejected device registration and cleanup](../tests/OwnerTests.cpp)
-- [Installer upgrade and rollback simulations](../tests/SetupTests.cs)
+[Build instructions](../BUILD.md) · [Previous source guide](https://github.com/hasondev/SteamVR-Mouse-Controls/blob/v1.0.2/docs/SOURCE-CHANGES.md)

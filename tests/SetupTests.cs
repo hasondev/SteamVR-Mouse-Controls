@@ -10,7 +10,7 @@ class Sim : Installer {
         using(var k=Registry.CurrentUser.OpenSubKey(Entry)){
             if(expected!=(k!=null))throw new Exception("Incorrect app listing");
             if(expected&&((string)k.GetValue("DisplayName")!="SteamVR Mouse Controls"||
-                (string)k.GetValue("DisplayVersion")!="1.0.2"||
+                (string)k.GetValue("DisplayVersion")!="1.0.3"||
                 (string)k.GetValue("UninstallString")!="\""+Cached+"\" /uninstall"||
                 !File.ReadAllBytes(Cached).SequenceEqual(File.ReadAllBytes(typeof(Sim).Assembly.Location))))
                 throw new Exception("Invalid uninstall command or setup copy");
@@ -87,7 +87,7 @@ class SetupTests {
         resetKeys();
         Test(s.Installed&&s.Registered());s.Listed(true);
     };
-    State(s,SetupState.Current,"1.0.2");
+    State(s,SetupState.Current,"1.0.3");
     s.Set("unrelated"); // driver files present but registration missing
     File.Delete(Path.Combine(s.Target,@"bin\win64\VRMouse.exe"));
     s.Perform(SetupAction.Repair);
@@ -99,7 +99,7 @@ class SetupTests {
     catch(IOException){}finally{s.failListing=false;}
     Test(s.Installed&&s.Registered());s.Listed(true);preserved();
     s.Perform(SetupAction.Uninstall);preserved();State(s,SetupState.Saved);
-    s.Perform(SetupAction.Reinstall);preserved();State(s,SetupState.Current,"1.0.2");
+    s.Perform(SetupAction.Reinstall);preserved();State(s,SetupState.Current,"1.0.3");
     s.Perform(SetupAction.Uninstall,true);resetKeys();State(s,SetupState.Fresh);
     Test(!s.Installed&&!s.Registered());s.Listed(false);
     File.WriteAllBytes(file,original);
@@ -109,8 +109,8 @@ class SetupTests {
     s.Perform(SetupAction.Install,true);reset();
     Action previous=()=>{
         File.WriteAllBytes(file,original);
-        using(var key=Registry.CurrentUser.OpenSubKey(s.Entry,true))key.SetValue("DisplayVersion","1.0.1");
-        State(s,SetupState.Previous,"1.0.1");
+        using(var key=Registry.CurrentUser.OpenSubKey(s.Entry,true))key.SetValue("DisplayVersion","1.0.2");
+        State(s,SetupState.Previous,"1.0.2");
     };
     previous();s.Perform(SetupAction.Reinstall);preserved();s.Listed(true);
     previous();s.Perform(SetupAction.Clean);reset();
@@ -172,10 +172,10 @@ class SetupTests {
     s.Perform(SetupAction.Install);Test(s.Installed&&s.Registered());
     s.Listed(true);
     PreferencesTest(s);
-    foreach(var priorVersion in new[]{"1.0.0","1.0.1","1.0.2"}){
+    foreach(var priorVersion in new[]{"1.0.0","1.0.1","1.0.2","1.0.3"}){
     using(var key=Registry.CurrentUser.OpenSubKey(s.Entry,true))
         key.SetValue("DisplayVersion",priorVersion);
-    State(s,priorVersion=="1.0.2"?SetupState.Current:SetupState.Previous,priorVersion);
+    State(s,priorVersion=="1.0.3"?SetupState.Current:SetupState.Previous,priorVersion);
     File.WriteAllText(s.Cached,"previous installer");
     var priorDrivers=s.Read().external_drivers.OrderBy(x=>x).ToArray();
     s.Run(false);s.Listed(true);

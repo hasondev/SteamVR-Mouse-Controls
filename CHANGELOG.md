@@ -1,8 +1,12 @@
 # Changelog
 
-## v1.0.3 (unreleased)
+## v1.0.3
 
 - With the SteamVR dashboard open, hold your dashboard button (Forward by default). A green ring appears after 1 second. Release during the countdown to cancel, or hold for 2.3 seconds total to recenter once. Release and hold again to repeat.
+- A short tap now toggles the dashboard on release. Home still toggles the dashboard. A hold begun with the dashboard closed cannot reset the view.
+- Reuse the countdown decoder across eight frames at a time. In repeated offline tests this reduced temporary managed allocations by 71% compared with the first countdown build.
+
+[Source changes](docs/SOURCE-CHANGES.md) · [Verification](RELEASE.md)
 
 ## v1.0.2
 
