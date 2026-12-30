@@ -29,6 +29,7 @@
 #include "SharedMemory.h"
 #include "DepthWheel.h"
 #include "ClickHold.h"
+#include "QuickPulse.h"
 extern "C" IMAGE_DOS_HEADER __ImageBase;
 namespace {
     // The per-user installer only registers the driver. Start its sibling helper
@@ -80,6 +81,11 @@ namespace {
             vr::VRDriverInput()->CreateBooleanComponent(container, "/input/system/click", &m_clickComponent);
 
             auto input=vr::VRDriverInput();
+            m_quick=vr::k_ulInvalidInputComponentHandle;
+            const bool quickReady=input->CreateBooleanComponent(container,"/input/recenter/click",&m_quick)==vr::VRInputError_None &&
+                m_quick!=vr::k_ulInvalidInputComponentHandle &&
+                input->UpdateBooleanComponent(m_quick,false,0)==vr::VRInputError_None;
+            DriverLog("Quick input component ready=%d",int(quickReady));
             const auto x=input->CreateScalarComponent(container,"/input/thumbstick/x",&m_x,vr::VRScalarType_Absolute,vr::VRScalarUnits_NormalizedTwoSided);
             const auto y=input->CreateScalarComponent(container,"/input/thumbstick/y",&m_y,vr::VRScalarType_Absolute,vr::VRScalarUnits_NormalizedTwoSided);
             const bool axisReady=x==vr::VRInputError_None && y==vr::VRInputError_None &&
@@ -87,12 +93,12 @@ namespace {
                 input->UpdateScalarComponent(m_y,0.f,0)==vr::VRInputError_None;
             DriverLog("Depth wheel axes x=%d y=%d ready=%d",int(x),int(y),int(axisReady));
             *m_sharedFileHandle.put() = CreateFileMapping(
-                INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, sizeof(*m_sharedMemory), L"VRMouse.Input.v3");
+                INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, sizeof(*m_sharedMemory), L"VRMouse.QuickLab.v4");
             if (m_sharedFileHandle) {
                 m_sharedMemory = (shared::SharedMemory*)MapViewOfFile(
                     m_sharedFileHandle.get(), FILE_MAP_READ | FILE_MAP_WRITE, 0, 0, sizeof(*m_sharedMemory));
                 if (m_sharedMemory) {
-                    memset(m_sharedMemory, 0, sizeof(*m_sharedMemory)); m_sharedMemory->wheelReady=axisReady; m_sharedMemory->driverPid=GetCurrentProcessId(); m_sharedMemory->driverHeartbeat=GetTickCount(); m_sharedMemory->mouseProtocol=0x564D0003;
+                    memset(m_sharedMemory, 0, sizeof(*m_sharedMemory)); m_sharedMemory->quickReady=quickReady; m_sharedMemory->wheelReady=axisReady; m_sharedMemory->driverPid=GetCurrentProcessId(); m_sharedMemory->driverHeartbeat=GetTickCount(); m_sharedMemory->mouseProtocol=0x564D0004;
                 }
             }
             if (!m_sharedMemory) {
@@ -170,6 +176,14 @@ namespace {
             SetThreadDescription(GetCurrentThread(), L"HmdShimDriver_UpdateThread");
 
             ClickHold click;
+            QuickPulse pulse;
+            auto sendQuick=[this](bool down) {
+                const auto result=vr::VRDriverInput()->UpdateBooleanComponent(m_quick,down,0);
+                if(down && result==vr::VRInputError_None) DriverLog("Quick input press submitted");
+                if(result!=vr::VRInputError_None && InterlockedExchange(&m_sharedMemory->quickReady,0))
+                    DriverLog("Quick input disabled after error %d",int(result));
+                return result==vr::VRInputError_None;
+            };
             DepthWheel wheel;
             float lastY=0.f;
             while (true) {
@@ -188,6 +202,10 @@ namespace {
                 }
 
                 if (m_sharedMemory) InterlockedExchange(&m_sharedMemory->driverHeartbeat, static_cast<LONG>(GetTickCount()));
+                if(m_sharedMemory) {
+                    auto stamp=m_sharedMemory->quickStamp ? static_cast<uint32_t>(InterlockedExchange(&m_sharedMemory->quickStamp,0)) : 0u;
+                    pulse.step(GetTickCount(),stamp,m_sharedMemory->quickReady!=0,sendQuick);
+                }
                 const int key=m_keyboardKey.load();
                 const auto down=[](int vk){ return (GetAsyncKeyState(vk)&0x8000)!=0; };
                 const bool keyDown = key<0 ? false : key==0 ? (down(VK_LWIN)||down(VK_RWIN)) :
@@ -213,6 +231,7 @@ namespace {
                 }
             }
 
+            if(pulse.pressed) sendQuick(false);
             DriverLog("Bye from HmdShimDriver::UpdateThread");
 
             TraceLoggingWriteStop(local, "HmdShimDriver_UpdateThread");
@@ -221,7 +240,7 @@ namespace {
         vr::ITrackedDeviceServerDriver* const m_shimmedDevice;
         vr::TrackedDeviceIndex_t m_deviceIndex = vr::k_unTrackedDeviceIndexInvalid;
         vr::VRInputComponentHandle_t m_clickComponent = vr::k_ulInvalidInputComponentHandle;
-        vr::VRInputComponentHandle_t m_x=0,m_y=0;
+        vr::VRInputComponentHandle_t m_x=0,m_y=0,m_quick=0;
         wil::unique_handle m_sharedFileHandle;
         shared::SharedMemory* m_sharedMemory = nullptr;
         std::atomic<bool> m_active = false;

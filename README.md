@@ -2,7 +2,17 @@
 
 Look at a SteamVR dashboard control and click it with your mouse. Open and close the dashboard, drag floating windows, and adjust their distance without picking up a VR controller.
 
-**[Download for Windows x64](https://github.com/hasondev/SteamVR-Mouse-Controls/releases/latest)** · [Installation](docs/INSTALL.md) · [What’s new in v1.0.2](CHANGELOG.md#v102)
+**[Download for Windows x64](https://github.com/hasondev/SteamVR-Mouse-Controls/releases/latest)** · [Installation](docs/INSTALL.md) · [What’s new in v1.0.3](CHANGELOG.md#v103)
+
+## New in v1.0.3
+
+With the SteamVR dashboard open, hold **Forward (Mouse 5)** or your assigned dashboard mouse button. A green ring appears after **1 second**. Hold for **2.3 seconds total** to recenter once. The dashboard stays open.
+
+Release while the ring fills to cancel. After a reset, release and hold again to repeat. A short tap toggles the dashboard on release. **Home** still toggles the dashboard.
+
+[![Countdown replay showing cancellation, a full hold and another reset after releasing](docs/recenter.gif)](https://github.com/hasondev/SteamVR-Mouse-Controls/releases/download/v1.0.3/SteamVR-Recenter-Demo.mp4)
+
+[Download the full-resolution replay](https://github.com/hasondev/SteamVR-Mouse-Controls/releases/download/v1.0.3/SteamVR-Recenter-Demo.mp4) · The replay uses simulated input. In the headset you see the ring and checkmark. The timer below the scene and the reset counter are replay annotations.
 
 ## Using VR Mouse Controls in SteamVR
 
@@ -10,9 +20,9 @@ See how to adjust scroll sensitivity and move a floating window with your mouse.
 
 https://github.com/user-attachments/assets/a8158dd6-653f-40e3-a257-77ff05b3f307
 
-## New in v1.0.2
+### Dashboard shortcuts in v1.0.2
 
-The dashboard shortcut works while a game is launching. Press **Mouse 5** or **Home** to open the SteamVR dashboard, then press it again to return to the game without clicking the background.
+The dashboard shortcut also works while a game is launching. Tap **Mouse 5** or press **Home** to open the dashboard, then repeat to return to the game.
 
 Watch how to navigate the desktop, adjust VR Mouse Controls and hide the dashboard icon while iRacing loads, then switch back to the track.
 
@@ -24,13 +34,14 @@ https://github.com/user-attachments/assets/9f044491-cc5c-4285-a468-fc1e122b1ca8
 
 | Action | Mouse | Keyboard |
 | --- | --- | --- |
-| Open or close the dashboard | Forward (Mouse 5) | Home |
+| Open or close the dashboard | Tap Forward (Mouse 5) | Home |
+| Recenter with the dashboard open | Hold Forward for 2.3 seconds | — |
 | Click where you’re looking | Rear (Mouse 4) | Right Ctrl |
 | Drag a floating window | Hold Mouse 4 on the handle and turn your head | Hold Right Ctrl on the handle and turn your head |
 | Move a window closer or farther away | Scroll while holding Mouse 4 on the handle | — |
 | Restore Windows mouse controls | — | Ctrl + Alt + M |
 
-Press **Mouse 5** again to return to your app, even when you’re looking away from the dashboard. Holding the button toggles once. It doesn’t trigger SteamVR Quick Recenter.
+With the dashboard closed, a hold cannot recenter your game. Release the button to open the dashboard. Closing the dashboard during the countdown cancels the reset.
 
 ## Install or update
 
@@ -76,27 +87,26 @@ Closing the dashboard leaves your mappings active across connected mice. Browser
 ## Source changes
 
 <details>
-<summary>How one mouse press sends one dashboard request</summary>
+<summary>How the dashboard button handles a tap and a hold</summary>
 
-The [mouse handler](src/VRMouse.cs#L234-L240) tracks the button until release. The [command worker](src/DashboardToggle.cs) ignores additional requests while a toggle is running.
+The [mouse handler](src/VRMouse.cs#L234-L241) starts one timer per press. [QuickGate.cs](src/QuickGate.cs#L47-L59) checks the elapsed time on release. A tap toggles the dashboard. Releasing while the ring fills cancels the pending reset.
 
 ```csharp
-if(button==dashboardButton&&DashboardAllowed()){
-    if((captured&bit)==0){
-        captured|=bit;
-        DashboardToggle.Request();
-    }
-    return true;
-}
+        long elapsed=QuickTime()-quickStart;
+        if(elapsed<RingMs || (quickSampled && !quickOpen)){
+            StopQuick();DashboardToggle.Request();
+        }else if(elapsed<ResetMs){
+            // 1.000 through 2.299 s is cancel only, including between render ticks.
+            CancelQuick();StopQuick();
 ```
 
-[Installer workflow](installer/Window.cs) · [Keyboard backup](src/DashboardKey.cs) · [Icon visibility](src/IconVisibility.cs) · [Source guide](docs/SOURCE-CHANGES.md) · [Build and test](BUILD.md)
+[Green countdown](src/GreenRing.cs) · [Driver pulse](src/QuickPulse.h) · [Installer workflow](installer/Window.cs) · [Source guide](docs/SOURCE-CHANGES.md) · [Build and test](BUILD.md)
 
 </details>
 
 ## Compatibility and support
 
-I built this for my Bigscreen Beyond 2 and tested it in SteamVR and iRacing. It controls the SteamVR dashboard. Games that require tracked hand controllers still need them.
+I built this for my Bigscreen Beyond 2. I tested the dashboard controls in SteamVR and iRacing, and the v1.0.3 countdown in SteamVR. It controls the SteamVR dashboard. Games that require tracked hand controllers still need them.
 
 [Report an issue](https://github.com/hasondev/SteamVR-Mouse-Controls/issues/new/choose) · [Verification](RELEASE.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
 

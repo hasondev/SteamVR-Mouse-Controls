@@ -1,13 +1,13 @@
 # Privacy and input handling
 
-VR Mouse Controls runs on your Windows account alongside SteamVR. The v1.0.2 driver, helper and installer have no project analytics, account sign-in or automatic log upload in the reviewed code. SteamVR, Windows, GitHub and mouse utilities have their own data practices. Building from source retrieves dependencies from NuGet and GitHub.
+VR Mouse Controls runs on your Windows account alongside SteamVR. The v1.0.3 driver, helper and installer have no project analytics, account sign-in or automatic log upload in the reviewed code. SteamVR, Windows, GitHub and mouse utilities have their own data practices. Building from source retrieves dependencies from NuGet and GitHub.
 
 ## What is active while you use VR?
 
 - **Mouse.** The helper uses a Windows low-level mouse hook across the desktop while a mapping is active. Closing the dashboard alone does not turn it off. The hook skips mouse movement and injected clicks. Standard physical button events and wheel deltas drive clicks, dragging and distance. Both thumb buttons are normally reserved, even when only one selects in VR. All mice share the mapping.
 - **Desktop blocking.** This starts off. If enabled, the helper can suppress desktop clicks and scrolling. A reassigned monitor button generates Windows left-button events. Elevated applications can reject these events.
 - **Keyboard.** The driver polls the selected backup key, with extra modifier checks for the Windows key and AltGr. The VR click default is Right Ctrl. The helper checks the configured dashboard key (Home by default) separately while enabled. It does not suppress the keyboard input. This can trigger VR clicks while another application has focus. The helper registers Ctrl + Alt + M separately. The reviewed code does not construct a typing history.
-- **SteamVR.** The helper checks the session, path and process identity of vrserver. The driver and helper exchange a click counter, hold state, wheel total, readiness, process ID and timing through session-local shared memory. These checks help detect stale state. Other programs running as the same user are part of the trust boundary.
+- **SteamVR.** The helper checks the session, path and process identity of vrserver. The driver and helper exchange a click counter, hold state, wheel total, readiness, a single-use recenter request, process ID and timing through session-local shared memory. These checks help detect stale state. Other programs running as the same user are part of the trust boundary.
 
 - **Dashboard command.** The helper starts SteamVR’s local vrcmd.exe with a fixed dashboard toggle command when requested.
 

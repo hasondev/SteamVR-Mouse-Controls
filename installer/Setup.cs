@@ -13,8 +13,8 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("SteamVR Mouse Controls Setup")]
 [assembly: AssemblyProduct("SteamVR Mouse Controls")]
-[assembly: AssemblyVersion("1.0.2.0")]
-[assembly: AssemblyInformationalVersion("1.0.2")]
+[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyInformationalVersion("1.0.3")]
 namespace VRMouseSetup {
  internal enum SetupState { Fresh, Previous, Current, Saved }
  internal enum SetupAction { Install, Repair, Reinstall, Clean, Uninstall }
@@ -50,7 +50,7 @@ namespace VRMouseSetup {
                 k.SetValue("InstallLocation",Target);
                 k.SetValue("NoModify",1);
                 k.SetValue("NoRepair",1);
-                k.SetValue("DisplayVersion","1.0.2");
+                k.SetValue("DisplayVersion","1.0.3");
             }
         }catch{
             if(oldVersion==null)hive.DeleteSubKey(Entry,false);
@@ -95,7 +95,7 @@ namespace VRMouseSetup {
         version=parsed.ToString(3);
         if(parsed>typeof(Installer).Assembly.GetName().Version)
             throw new IOException("A newer version is installed. Use its installer to make changes.");
-        return version=="1.0.2"?SetupState.Current:SetupState.Previous;
+        return version=="1.0.3"?SetupState.Current:SetupState.Previous;
     }
     internal Paths Read(){
         if(!File.Exists(registry))throw new IOException("Install SteamVR and run it once, then exit it before continuing.");
@@ -134,7 +134,7 @@ namespace VRMouseSetup {
                 using(var src=entry.Open())using(var dst=new FileStream(file,FileMode.CreateNew,FileAccess.Write))src.CopyTo(dst);
             }
         }
-        foreach(string f in new[]{"driver.vrdrivermanifest",@"bin\win64\driver_vrmouse.dll",@"bin\win64\VRMouse.exe",@"bin\win64\openvr_api.dll",@"resources\settings\settingsschema.vrsettings"})
+        foreach(string f in new[]{"driver.vrdrivermanifest",@"bin\win64\driver_vrmouse.dll",@"bin\win64\VRMouse.exe",@"bin\win64\openvr_api.dll",@"resources\settings\settingsschema.vrsettings",@"resources\input\vrmouse_hmd_profile.json",@"resources\input\vrcompositor_bindings_vrmouse_hmd.json"})
             if(!File.Exists(Path.Combine(stage,f)))throw new InvalidDataException("Incomplete bundle.");
         File.WriteAllText(Path.Combine(stage,Marker),Stamp);
         File.Copy(Assembly.GetExecutingAssembly().Location,Path.Combine(stage,LocalSetup));

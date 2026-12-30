@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title SteamVR Mouse Controls - v1.0.2 setup
-echo SteamVR Mouse Controls  ^|  Windows x64  ^|  1.0.2
+title SteamVR Mouse Controls - v1.0.3 setup
+echo SteamVR Mouse Controls  ^|  Windows x64  ^|  1.0.3
 echo.
 echo This optional launcher checks the extracted setup file and opens
 echo the same installation and maintenance window.
@@ -13,13 +13,13 @@ if not exist "%VMC_SETUP%" (
   if /i not "%~1"=="--check" pause
   exit /b 2
 )
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; if ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($env:VMC_SETUP))).Replace('-','') -ne 'B609E4207C2DA0206FD51F1ADDE4892E8F7431EBA8F86CD548ACA9099895ED9B') { exit 3 }"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; if ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($env:VMC_SETUP))).Replace('-','') -ne 'C8498828894F8482DF927B99A431A0F324985DDE03634D7F7E5B24B49D5DAAA8') { exit 3 }"
 if errorlevel 1 (
-  echo Verification failed. Do not run this setup. Check the v1.0.2 download and its checksum.
+  echo Verification failed. Do not run this setup. Check the v1.0.3 download and its checksum.
   if /i not "%~1"=="--check" pause
   exit /b 3
 )
-echo v1.0.2 setup matches the expected SHA-256. The installer is unsigned.
+echo v1.0.3 setup matches the expected SHA-256. The installer is unsigned.
 if /i "%~1"=="--check" exit /b 0
 echo Exit SteamVR before making changes. Press Ctrl + Alt + M to restore Windows clicks.
 echo Thanks for testing. Feedback is always welcome.

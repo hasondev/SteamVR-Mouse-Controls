@@ -63,7 +63,7 @@ namespace VRMouseSetup {
             logo=Place(new PictureBox{Image=new Bitmap(icon),SizeMode=PictureBoxSizeMode.Zoom},28,24,52,52);
         logo.BackColor=Color.Transparent;
         Place(new Label{Text="SteamVR Mouse Controls",Font=Face(15,FontStyle.Bold)},93,24,445,31);
-        version=Place(new Label{Font=Face(10),Text="Installed  "+(detected??(installed?"Unknown":"None"))+"     |     Available  1.0.2     |     Windows x64"},94,55,458,24);
+        version=Place(new Label{Font=Face(10),Text="Installed  "+(detected??(installed?"Unknown":"None"))+"     |     Available  1.0.3     |     Windows x64"},94,55,458,24);
         string banner;
         switch(state){
             case SetupState.Previous:

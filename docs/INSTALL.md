@@ -1,4 +1,4 @@
-# Start here — SteamVR Mouse Controls 1.0.2
+# Start here — SteamVR Mouse Controls 1.0.3
 
 This unsigned Windows x64 build registers a SteamVR driver for the current user. Only run builds you trust. Use a test machine first. The older offline preview covers earlier controls. See the README for the current screens.
 
@@ -12,7 +12,7 @@ This unsigned Windows x64 build registers a SteamVR driver for the current user.
 
    Compare the ZIP hash with the separate SHA-256 list for the same release. Run this in the download folder.
 
-       Get-FileHash .\SteamVR-Mouse-Controls-1.0.2-windows-x64.zip -Algorithm SHA256
+       Get-FileHash .\SteamVR-Mouse-Controls-1.0.3-windows-x64.zip -Algorithm SHA256
 
 4. Run **VRMouseControls-Setup.exe**. Choose **Install** for defaults or **Reinstall** to reuse saved preferences. **Repair** restores a current installation. **Clean install** resets only VR Mouse Controls preferences after confirmation. The per-user target is %LOCALAPPDATA%\Programs\VRMouse. The driver starts the helper on headset activation. It does not require Windows sign-in startup.
 5. Start SteamVR. On the monitor open Settings → VR Mouse Controls. Check Dashboard (Mouse 5 and Home), VR clicks (Mouse 4 and Right Ctrl), sensitivity 100% and blocking Off. Existing preferences can override defaults.

@@ -4,9 +4,9 @@ using System.IO.MemoryMappedFiles;
 partial class VRMouse {
  static void CheckTest(bool ok,string what){if(!ok)throw new Exception(what);}
  public static void TestAll(){
- using(var f=MemoryMappedFile.CreateNew(null,28))
+ using(var f=MemoryMappedFile.CreateNew(null,36))
  using(link=f.CreateViewAccessor()){
- vr=Process.GetCurrentProcess();link.Write(4,vr.Id);link.Write(8,0x564D0003);link.Write(0,Environment.TickCount);link.Write(24,1);
+ vr=Process.GetCurrentProcess();link.Write(4,vr.Id);link.Write(8,0x564D0004);link.Write(0,Environment.TickCount);link.Write(24,1);
  int[] msg={0,523,523,519,513,516};
  int desktopDown=0,desktopUp=0;
  sendLeft=delegate(bool down){if(down)desktopDown++;else desktopUp++;return true;};
@@ -18,9 +18,9 @@ partial class VRMouse {
  dashboardButton=DashboardSelection(0,Valve.VR.EVRSettingsError.UnsetSettingHasNoDefault);
  CheckTest(DashboardSelection(0,0)==0&&DashboardSelection(6,0)==0&&DashboardSelection(3,0)==3,"saved dashboard selection");
  CheckTest(dashboardButton==2,"default dashboard Forward");
- CheckTest(Route(523,forward)&&requests==1&&!held&&!leftSent,"dashboard with VR click off");
- CheckTest(Route(523,forward)&&requests==1,"no repeat while pressed");
- CheckTest(Route(524,forward)&&requests==1&&captured==0,"release without toggle");
+ CheckTest(Route(523,forward)&&requests==0&&!held&&!leftSent,"dashboard with VR click off");
+ CheckTest(Route(523,forward)&&requests==0,"no repeat while pressed");
+ CheckTest(Route(524,forward)&&requests==1&&captured==0,"toggle on release");
  CheckTest(Route(523,forward)&&Route(524,forward)&&requests==2,"second press");
  emergency=true;
  CheckTest(!Route(523,forward)&&!Route(524,forward)&&requests==2,"emergency bypass");
@@ -183,11 +183,4 @@ dispatcher.Dispose();Console.WriteLine("PASS deferred click, drag, double click 
 Console.WriteLine("PASS tabs, hidden controls, collision guard, key picker, switch");
  Console.WriteLine("PASS five buttons, Off, wheel, full capture, fallback, chord, stale driver, cards and sensitivity");
  }}}
-class TestEntry{[STAThread]static void Main(){VRMouse.TestIcon();VRMouse.TestDashboardKeys();VRMouse.TestAll();}}
-
-
-
-
-
-
-
+class TestEntry{[STAThread]static int Main(){try{VRMouse.TestIcon();VRMouse.TestDashboardKeys();VRMouse.TestAll();VRMouse.TestQuick();return 0;}catch(Exception e){Console.WriteLine(e);return 1;}}}

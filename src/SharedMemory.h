@@ -32,7 +32,9 @@ namespace shared {
         volatile LONG mouseHeartbeat;
         volatile LONG wheelTotal; // cumulative signed Windows wheel units
         volatile LONG wheelReady;
+        volatile LONG quickReady;
+        volatile LONG quickStamp;
     };
-    static_assert(sizeof(SharedMemory) == 28);
+    static_assert(sizeof(SharedMemory) == 36);
 }
 

@@ -4,7 +4,7 @@ using System.IO;
 using System.Threading;
 using Valve.VR;
 
-[assembly: System.Reflection.AssemblyVersion("1.0.2.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.3.0")]
 partial class VRMouse {
     // Keep OpenVR runtime discovery on the UI thread, outside the mouse hook.
     internal static class DashboardToggle {

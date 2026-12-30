@@ -113,7 +113,7 @@ partial class VRMouse {
  if(dash){
  T("Toggle the SteamVR dashboard",48,174,33,white,true);
  string warning=saveError?"Unable to save. Check SteamVR Settings.":DashboardConflict()?"Dashboard mouse shortcut paused. This button is already in use.":dashboardButton!=0&&!DashboardAllowed()?"Dashboard mouse shortcut paused. Emergency shortcut unavailable.":dashboardButton!=0&&hook==IntPtr.Zero?"Waiting for the VR Mouse driver.":null;
- T(warning??"Press once to open or close the dashboard, wherever you look.",48,222,27,warning==null?gray:"FFBC7A");
+ T(warning??"Tap to toggle. In dashboard, hold 2.3s to recenter. Release to cancel.",48,222,27,warning==null?gray:"FFBC7A");
  }else if(desk){
  T("Block All other clicks and scrolling",48,174,33,white,true);
  Box(904,143,248,69,15,"16181C");Box(block?1028:910,149,118,57,11,"304152");

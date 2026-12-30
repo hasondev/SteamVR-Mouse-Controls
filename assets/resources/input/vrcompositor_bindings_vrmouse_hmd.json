@@ -80,6 +80,19 @@
           "path": "/user/head/input/thumbstick"
         }
       ]
+    },
+    "/actions/quickrecenter": {
+      "sources": [
+        {
+          "inputs": {
+            "click": {
+              "output": "/actions/quickrecenter/in/Recenter"
+            }
+          },
+          "mode": "button",
+          "path": "/user/head/input/recenter"
+        }
+      ]
     }
   },
   "category": "steamvr_input",
