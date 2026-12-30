@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.3 (unreleased)
+
+- With the SteamVR dashboard open, hold your dashboard button (Forward by default). A green ring appears after 1 second. Release during the countdown to cancel, or hold for 2.3 seconds total to recenter once. Release and hold again to repeat.
+
 ## v1.0.2
 
 - Setup follows the Windows app theme. Repair restores the current version. Reinstall keeps preferences. Clean install resets them after confirmation. Uninstall preserves preferences unless you choose to remove them.
